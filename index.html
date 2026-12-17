@@ -930,8 +930,23 @@ function showCalendarDay(key) {
   calendarDayDetails.innerHTML = `<strong style="font-size:20px;text-transform:capitalize">${title}</strong><br>Bonus : <strong>+${item.bonus} points</strong> · Score : <strong>${item.score} points</strong><br><br>${lines}`;
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+
+  window.addEventListener('load', async () => {
+    const registration = await navigator.serviceWorker.register('./sw.js');
+    registration.update();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') registration.update();
+    });
+
+    setInterval(() => registration.update(), 60000);
   });
 }
 </script>
