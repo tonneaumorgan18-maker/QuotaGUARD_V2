@@ -1774,10 +1774,10 @@ function decrementLimit(id) {
   const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Nouveau départ'));
   if (!title) return;
   const card = title.closest('section');
-  card.style.cssText += ';position:fixed;right:14px;bottom:104px;z-index:9997;width:190px;margin:0;padding:13px;border-radius:20px;backdrop-filter:blur(16px);cursor:pointer;';
-  title.style.fontSize = '16px';
+  card.style.cssText += ';position:fixed;right:14px;bottom:104px;z-index:9997;width:150px;margin:0;padding:13px;border-radius:20px;backdrop-filter:blur(16px);cursor:pointer;';
+  title.style.fontSize = '13px';
   const countdown = document.getElementById('midnightCountdown');
-  countdown.style.fontSize = '22px';
+  countdown.style.fontSize = '17px';
   const details = card.querySelector('p:last-child');
   details.style.display = 'none';
   card.title = 'Clique pour réduire ou agrandir';
@@ -1785,8 +1785,8 @@ function decrementLimit(id) {
     const reduced = card.dataset.reduced === 'true';
     card.dataset.reduced = reduced ? 'false' : 'true';
     title.style.display = reduced ? 'block' : 'none';
-    countdown.style.fontSize = reduced ? '22px' : '17px';
-    card.style.width = reduced ? '190px' : '132px';
+    countdown.style.fontSize = reduced ? '17px' : '14px';
+    card.style.width = reduced ? '150px' : '112px';
   });
 })();
 (function fixFloatingCountdownSize() {
@@ -1799,9 +1799,9 @@ function decrementLimit(id) {
     card.style.setProperty('left', 'auto', 'important');
     card.style.setProperty('right', '14px', 'important');
     card.style.setProperty('bottom', '104px', 'important');
-    card.style.setProperty('width', reduced ? '132px' : '190px', 'important');
+    card.style.setProperty('width', reduced ? '112px' : '150px', 'important');
     card.style.setProperty('margin', '0', 'important');
-    card.style.setProperty('padding', '13px', 'important');
+    card.style.setProperty('padding', '9px', 'important');
   }
   setSize();
   card.addEventListener('click', setSize);
