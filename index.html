@@ -388,15 +388,6 @@ h2 {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-  * { box-sizing: border-box !important; }
-html, body { width: 100% !important; max-width: 430px !important; margin: 0 auto !important; overflow-x: hidden !important; }
-body { padding: 22px 16px 170px !important; }
-h1 { font-size: clamp(38px, 11vw, 52px) !important; }
-body > p { font-size: 17px !important; }
-body > section:not(#limitForm):not(#adminPanel) { width: 100% !important; padding: 22px !important; }
-#floatingNav { width: calc(100% - 20px) !important; max-width: 410px !important; }
-#rankFloatingButton { left: auto !important; right: 16px !important; bottom: 112px !important; width: 58px !important; height: 58px !important; }
-#limitForm, #adminPanel { width: calc(100% - 24px) !important; max-width: 406px !important; }
 </style>
 </head>
 <body>
@@ -424,13 +415,56 @@ body > section:not(#limitForm):not(#adminPanel) { width: 100% !important; paddin
 </section>
 <button id="adminButton" hidden aria-label="Panel admin" title="Panel admin" style="position:fixed; left:24px; bottom:24px; width:52px; height:52px; border-radius:50%; background:#1e293b; color:white; border:1px solid #475569; font-size:22px; cursor:pointer; z-index:10;">🔐</button>
 
-  <section id="backupSection" style="margin-top:24px;">
+<section id="settingsPage" hidden style="position:fixed; inset:0; z-index:40; overflow-y:auto; background:linear-gradient(160deg,#020617,#0f172a 55%,#111827); padding:24px 16px 120px;">
+  <div style="width:min(430px,100%); margin:0 auto;">
+    <button onclick="closeSettingsPage()" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.85); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
+    <h2 style="font-size:42px; margin:28px 0 8px;">⚙️ Paramètres</h2>
+    <p style="color:#cbd5e1; line-height:1.6;">Personnalise QuotaGuard et protège tes données.</p>
+    <div style="display:grid; gap:14px; margin-top:24px;">
+      <label style="display:flex; justify-content:space-between; gap:16px; padding:18px; border:1px solid rgba(103,232,249,0.35); border-radius:20px; background:rgba(15,23,42,0.88);">
+        <span><strong>Confirmation avant +1</strong><br><small style="color:#94a3b8;">Éviter les clics accidentels.</small></span>
+        <input id="settingConfirm" type="checkbox" checked onchange="saveSettings()">
+      </label>
+      <label style="display:flex; justify-content:space-between; gap:16px; padding:18px; border:1px solid rgba(103,232,249,0.35); border-radius:20px; background:rgba(15,23,42,0.88);">
+        <span><strong>Vibrations</strong><br><small style="color:#94a3b8;">Vibrer lors des actions importantes.</small></span>
+        <input id="settingVibration" type="checkbox" checked onchange="saveSettings()">
+      </label>
+      <label style="display:flex; justify-content:space-between; gap:16px; padding:18px; border:1px solid rgba(103,232,249,0.35); border-radius:20px; background:rgba(15,23,42,0.88);">
+        <span><strong>Mode compact</strong><br><small style="color:#94a3b8;">Cartes plus petites sur l’accueil.</small></span>
+        <input id="settingCompact" type="checkbox" onchange="saveSettings()">
+      </label>
+    </div>
+    <div id="settingsBackup"></div>
+  </div>
+</section>
+<section id="backupSection" style="margin-top:24px;">
   <h2>💾 Sauvegarde</h2>
   <p style="color:#cbd5e1; line-height:1.55;">Exporte tes limites, ton score et ton historique dans un fichier JSON, ou restaure une sauvegarde.</p>
   <div style="display:grid; gap:12px; margin-top:16px;">
     <button onclick="exportQuotaGuard()" style="padding:16px; border:0; border-radius:18px; background:linear-gradient(135deg,#0891b2,#22d3ee); color:#ecfeff; font-weight:bold; cursor:pointer;">⬇️ Exporter en JSON</button>
     <button onclick="document.getElementById('importFile').click()" style="padding:16px; border:1px solid rgba(103,232,249,0.65); border-radius:18px; background:rgba(15,23,42,0.92); color:#e0f2fe; font-weight:bold; cursor:pointer;">⬆️ Importer un JSON</button>
     <input id="importFile" type="file" accept="application/json,.json" hidden onchange="importQuotaGuard(event)">
+    <button onclick="alert('🎓 SAUVEGARDER QUOTAGUARD\n\nUn fichier JSON, c’est simplement une copie de tes données. Il contient tes limites, ton score et ton historique.\n\n⬇️ POUR EXPORTER TA SAUVEGARDE\n1. Ouvre ⚙️ Paramètres.\n2. Appuie sur Exporter en JSON.\n3. Un fichier nommé quotaguard-sauvegarde se télécharge.\n4. Garde-le dans tes fichiers, tes e-mails ou ton cloud.\n\n⬆️ POUR RESTAURER TA SAUVEGARDE\n1. Ouvre ⚙️ Paramètres.\n2. Appuie sur Importer un JSON.\n3. Choisis ton fichier quotaguard-sauvegarde.\n4. Confirme le remplacement de tes données actuelles.\n\n⚠️ Importer une sauvegarde remplace les limites, le score et l’historique actuels. Exporte d’abord une copie si tu veux les garder.')" style="padding:16px; border:1px solid rgba(250,204,21,0.75); border-radius:18px; background:rgba(66,32,6,0.9); color:#fef3c7; font-weight:bold; cursor:pointer;">🎓 Tutoriel sauvegarde</button>
+<div id="backupTutorial" hidden style="padding:18px; border:1px solid rgba(250,204,21,0.55); border-radius:20px; background:rgba(15,23,42,0.96); color:#e2e8f0; line-height:1.65;">
+  <h3 style="margin-top:0; color:#fde68a;">🎓 Sauvegarder QuotaGuard</h3>
+  <p><strong>Un fichier JSON, c’est simplement une copie de tes données.</strong> Il contient tes limites, ton score et ton historique.</p>
+  <h4>⬇️ Pour exporter ta sauvegarde</h4>
+  <ol>
+    <li>Ouvre <strong>⚙️ Paramètres</strong>.</li>
+    <li>Appuie sur <strong>Exporter en JSON</strong>.</li>
+    <li>Un fichier nommé <strong>quotaguard-sauvegarde</strong> se télécharge.</li>
+    <li>Garde-le dans tes fichiers, tes e-mails ou ton cloud.</li>
+  </ol>
+  <h4>⬆️ Pour restaurer ta sauvegarde</h4>
+  <ol>
+    <li>Ouvre <strong>⚙️ Paramètres</strong>.</li>
+    <li>Appuie sur <strong>Importer un JSON</strong>.</li>
+    <li>Choisis ton fichier <strong>quotaguard-sauvegarde</strong>.</li>
+    <li>Confirme le remplacement de tes données actuelles.</li>
+  </ol>
+  <p>⚠️ Importer une sauvegarde remplace les limites, le score et l’historique actuels. Exporte d’abord une copie si tu veux les garder.</p>
+  <button onclick="closeBackupTutorial()" style="width:100%; padding:14px; border:0; border-radius:16px; background:#facc15; color:#422006; font-weight:bold; cursor:pointer;">J’ai compris</button>
+</div>
   </div>
 </section>
 <section id="adminPanel" hidden style="position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); width:min(560px, calc(100% - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:linear-gradient(145deg, rgba(15,23,42,0.98), rgba(30,27,75,0.98)); border:1px solid rgba(251,191,36,0.75); border-radius:28px; padding:26px; z-index:30; box-shadow:0 0 0 9999px rgba(2,6,23,0.78), 0 24px 80px rgba(0,0,0,0.65), 0 0 42px rgba(245,158,11,0.28); backdrop-filter:blur(16px);">
@@ -486,10 +520,10 @@ body > section:not(#limitForm):not(#adminPanel) { width: 100% !important; paddin
 
   <button onclick="document.getElementById('newLimitButton').click()" aria-label="Nouvelle limite" style="width:58px; height:58px; flex:0 0 58px; border:0; border-radius:50%; background:linear-gradient(135deg,#06b6d4,#22d3ee); color:#082f49; font-size:34px; font-weight:bold; cursor:pointer; box-shadow:0 12px 32px rgba(34,211,238,0.38); transform:translateY(-14px);">+</button>
 
-  <button onclick="document.getElementById('scoreValue').scrollIntoView({behavior:'smooth', block:'center'})" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
-    <span style="display:block; font-size:22px;">⭐</span>
-    <span style="display:block; font-size:12px; margin-top:2px;">Score</span>
-  </button>
+ <button onclick="openSettingsPage()" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+  <span style="display:block; font-size:22px;">⚙️</span>
+  <span style="display:block; font-size:11px; margin-top:2px;">Paramètres</span>
+</button>
 
   <button onclick="openCalendarPage()" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
   <span style="display:block; font-size:22px;">📅</span>
@@ -948,25 +982,62 @@ function showCalendarDay(key) {
   calendarDayDetails.innerHTML = `<strong style="font-size:20px;text-transform:capitalize">${title}</strong><br>Bonus : <strong>+${item.bonus} points</strong> · Score : <strong>${item.score} points</strong><br><br>${lines}`;
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  let refreshing = false;
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
-    refreshing = true;
-    location.reload();
-  });
-
-  window.addEventListener('load', async () => {
-    const registration = await navigator.serviceWorker.register('./sw.js');
-    registration.update();
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') registration.update();
-    });
-
-    setInterval(() => registration.update(), 60000);
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
   });
 }
+let quotaSettings = JSON.parse(localStorage.getItem('quotaguard_settings') || '{"confirm":true,"vibration":true,"compact":false}');
+function applySettings() {
+  document.getElementById('settingConfirm').checked = quotaSettings.confirm;
+  document.getElementById('settingVibration').checked = quotaSettings.vibration;
+  document.getElementById('settingCompact').checked = quotaSettings.compact;
+  document.body.classList.toggle('quota-compact', quotaSettings.compact);
+}
+function saveSettings() {
+  quotaSettings = {
+    confirm: document.getElementById('settingConfirm').checked,
+    vibration: document.getElementById('settingVibration').checked,
+    compact: document.getElementById('settingCompact').checked
+};
+  localStorage.setItem('quotaguard_settings', JSON.stringify(quotaSettings));
+  applySettings();
+function openBackupTutorial() {
+  let box = document.getElementById('backupTutorialWindow');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'backupTutorialWindow';
+    box.style.cssText = 'position:fixed; inset:0; z-index:9999; overflow-y:auto; padding:24px 16px 120px; background:linear-gradient(160deg,#020617,#111827); color:#e2e8f0; line-height:1.65;';
+    box.innerHTML = '<div style="width:min(430px,100%); margin:0 auto;"><button onclick="closeBackupTutorial()" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.9); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button><h2 style="font-size:36px; color:#fde68a;">🎓 Sauvegarder QuotaGuard</h2><p><strong>Un fichier JSON, c’est simplement une copie de tes données.</strong> Il contient tes limites, ton score et ton historique.</p><h3>⬇️ Pour exporter ta sauvegarde</h3><ol><li>Ouvre <strong>⚙️ Paramètres</strong>.</li><li>Appuie sur <strong>Exporter en JSON</strong>.</li><li>Un fichier nommé <strong>quotaguard-sauvegarde</strong> se télécharge.</li><li>Garde-le dans tes fichiers, tes e-mails ou ton cloud.</li></ol><h3>⬆️ Pour restaurer ta sauvegarde</h3><ol><li>Ouvre <strong>⚙️ Paramètres</strong>.</li><li>Appuie sur <strong>Importer un JSON</strong>.</li><li>Choisis ton fichier <strong>quotaguard-sauvegarde</strong>.</li><li>Confirme le remplacement de tes données actuelles.</li></ol><p>⚠️ Importer une sauvegarde remplace les limites, le score et l’historique actuels. Exporte d’abord une copie si tu veux les garder.</p><button onclick="closeBackupTutorial()" style="width:100%; padding:16px; border:0; border-radius:18px; background:#facc15; color:#422006; font-weight:bold; cursor:pointer;">J’ai compris</button></div>';
+    document.body.appendChild(box);
+}
+  box.style.display = 'block';
+}
+function closeBackupTutorial() {
+  const box = document.getElementById('backupTutorialWindow');
+  if (box) box.style.display = 'none';
+}
+function closeBackupTutorial() {
+  const tutorial = document.getElementById('backupTutorial');
+  tutorial.hidden = true;
+  tutorial.style.display = 'none';
+}
+function closeBackupTutorial() {
+  const tutorial = document.getElementById('backupTutorial');
+  tutorial.hidden = true;
+  tutorial.style.display = 'none';
+}
+function closeBackupTutorial() {
+  document.getElementById('backupTutorial').hidden = true;
+}
+}
+function openSettingsPage() {
+  document.getElementById('settingsBackup').appendChild(document.getElementById('backupSection'));
+  document.getElementById('settingsPage').hidden = false;
+}
+function closeSettingsPage() {
+  document.getElementById('settingsPage').hidden = true;
+}
+applySettings();
 </script>
 </body>
 </html>
