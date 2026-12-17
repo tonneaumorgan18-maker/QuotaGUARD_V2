@@ -1053,6 +1053,21 @@ function saveSettings() {
 }
 renderRhythm();
 setInterval(renderRhythm, 60000);
+function renderDailyThought() {
+  const thoughts = [
+    'Chaque petit pas compte.',
+    'Aujourd’hui, avance à ton rythme.',
+    'Une limite respectée, une victoire gagnée.',
+    'Tu n’as pas besoin d’être parfait pour progresser.',
+    'Respire, choisis, avance.',
+    'Ton rythme d’aujourd’hui construit demain.',
+    'Même doucement, tu avances.'
+  ];
+  const now = new Date();
+  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  document.getElementById('dailyThought').textContent = '« ' + thoughts[dayNumber % thoughts.length] + ' »';
+}
+renderDailyThought();
 function openBackupTutorial() {
   let box = document.getElementById('backupTutorialWindow');
   if (!box) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quotaguard-v4-2';
+const CACHE_NAME = 'quotaguard-v4-3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
