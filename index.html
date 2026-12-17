@@ -1487,6 +1487,34 @@ if (milestone > claimed) {
     page.hidden = true;
   });
 })();
+(function addShareToMoreMenu() {
+  const menu = document.getElementById('moreMenu');
+  const settings = document.getElementById('moreSettingsButton');
+  if (!menu || !settings) return;
+
+  const button = document.createElement('button');
+  button.textContent = '📤  Partager';
+  button.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(34,211,238,.12);color:#e0f2fe;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+  button.addEventListener('click', async () => {
+    menu.hidden = true;
+    const shareData = {
+      title: 'QuotaGuard',
+      text: 'Découvre QuotaGuard : pose tes limites du jour, garde ton rythme et repars à zéro à minuit.',
+      url: 'https://tonneaumorgan18-maker.github.io/QuotaGUARD_V2/'
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.text + ' ' + shareData.url);
+        alert('📤 Lien de QuotaGuard copié ! Tu peux maintenant le coller où tu veux.');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') alert('Le partage n’a pas fonctionné sur cet appareil.');
+    }
+  });
+  menu.insertBefore(button, settings);
+})();
 </script>
 </body>
 </html>
