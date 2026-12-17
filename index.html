@@ -1175,14 +1175,28 @@ function saveSettings() {
 renderRhythm();
 setInterval(renderRhythm, 60000);
 function renderDailyThought() {
-  const thoughts = [
+   const thoughts = [
     'Chaque petit pas compte.',
     'Aujourd’hui, avance à ton rythme.',
     'Une limite respectée, une victoire gagnée.',
     'Tu n’as pas besoin d’être parfait pour progresser.',
     'Respire, choisis, avance.',
     'Ton rythme d’aujourd’hui construit demain.',
-    'Même doucement, tu avances.'
+    'Même doucement, tu avances.',
+    'Se fixer une limite, c’est choisir sa direction.',
+    'La liberté commence parfois par un petit non.',
+    'Ce que tu maîtrises aujourd’hui te rend plus fort demain.',
+    'Un jour à la fois suffit pour changer.',
+    'La constance vaut mieux que la perfection.',
+    'Chaque choix conscient est une victoire silencieuse.',
+    'Ton avenir se construit dans tes décisions du jour.',
+    'Savoir s’arrêter, c’est aussi savoir avancer.',
+    'Une habitude se transforme un jour après l’autre.',
+    'Le progrès n’a pas besoin de faire du bruit.',
+    'À minuit, hier se ferme et demain recommence.',
+    'Respecter sa limite, c’est se respecter soi-même.',
+    'La discipline est une promesse que tu te fais.',
+    'Tu ne contrôles pas tout, mais tu peux choisir ton prochain pas.'
   ];
   const now = new Date();
   const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
@@ -1515,6 +1529,68 @@ if (milestone > claimed) {
   });
   menu.insertBefore(button, settings);
 })();
+(function addDailyGoal() {
+  const thought = document.getElementById('thoughtSection');
+  if (!thought) return;
+
+  const card = document.createElement('section');
+  card.id = 'dailyGoalSection';
+  card.style.cssText = 'margin-top:16px;padding:18px;border-radius:22px;background:linear-gradient(145deg,rgba(8,47,73,.88),rgba(15,23,42,.92));border:1px solid rgba(34,211,238,.45);box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;';
+  card.innerHTML = '<h2 style="margin:0 0 8px;color:#67e8f9;">🎯 Objectif du jour</h2><p id="dailyGoalText" style="margin:0;color:#e2e8f0;font-weight:bold;"></p><div style="height:14px;margin-top:14px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden;"><div id="dailyGoalBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#4ade80);transition:width .5s ease;"></div></div><p id="dailyGoalMessage" style="margin:12px 0 0;color:#cbd5e1;"></p>';
+  thought.after(card);
+
+  function updateDailyGoal() {
+    let limits = [];
+    try { limits = JSON.parse(localStorage.getItem('quotaguard_limits') || '[]'); } catch (error) {}
+    const respected = limits.filter(limit => Number(limit.current || 0) <= Math.max(0, Number(limit.max || 0) - Number(limit.debt || 0))).length;
+    const percent = limits.length ? Math.round((respected / limits.length) * 100) : 0;
+    document.getElementById('dailyGoalText').textContent = limits.length ? respected + ' / ' + limits.length + ' limites respectées · ' + percent + ' %' : 'Crée ta première limite pour commencer.';
+    document.getElementById('dailyGoalBar').style.width = percent + '%';
+    document.getElementById('dailyGoalMessage').textContent = !limits.length ? 'Ton objectif apparaîtra ici.' : percent === 100 ? '🌟 Journée parfaite en cours, continue comme ça !' : percent >= 50 ? '💪 Tu tiens le rythme, encore un petit effort.' : '🌱 Chaque limite respectée compte.';
+  }
+
+  updateDailyGoal();
+  setInterval(updateDailyGoal, 1000);
+})();
+function exportQuotaGuard() {
+  const keys = ['quotaguard_limits', 'quotaguard_score', 'quotaguard_daily_history', 'quotaguard_settings', 'quotaguard_active_date', 'quotaguard_streak_bonus'];
+  const data = { app: 'QuotaGuard', version: 1, exportedAt: new Date().toISOString(), data: {} };
+  keys.forEach(key => {
+    const value = localStorage.getItem(key);
+    if (value !== null) data.data[key] = value;
+  });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'quotaguard-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  alert('✅ Sauvegarde QuotaGuard téléchargée !');
+}
+
+function importQuotaGuard(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function() {
+    try {
+      const backup = JSON.parse(reader.result);
+      const data = backup.data || backup;
+      if (!confirm('Importer cette sauvegarde remplacera tes données actuelles. Continuer ?')) return;
+      ['quotaguard_limits', 'quotaguard_score', 'quotaguard_daily_history', 'quotaguard_settings', 'quotaguard_active_date', 'quotaguard_streak_bonus'].forEach(key => {
+        if (typeof data[key] === 'string') localStorage.setItem(key, data[key]);
+      });
+      alert('✅ Sauvegarde restaurée ! QuotaGuard va se recharger.');
+      location.reload();
+    } catch (error) {
+      alert('❌ Ce fichier de sauvegarde n’est pas valide.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
 </script>
 </body>
 </html>

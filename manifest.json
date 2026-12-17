@@ -1,26 +1,13 @@
 {
-  "name": "QuotaGuard",
-  "short_name": "QuotaGuard",
-  "description": "Pose tes limites du jour, garde ton rythme et repars à zéro à minuit.",
-  "lang": "fr-BE",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#020617",
-  "theme_color": "#020617",
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "app": "QuotaGuard",
+  "version": 1,
+  "exportedAt": "2026-12-17T05:40:40.883Z",
+  "data": {
+    "quotaguard_limits": "[{\"id\":1797466573794,\"name\":\"Test\",\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\",\"count\":0,\"createdAt\":\"2026-12-17T00:16:13.794Z\"},{\"id\":1797478382357,\"name\":\"Test dette\",\"max\":2,\"unit\":\"fois\",\"mode\":\"strict\",\"count\":0,\"createdAt\":\"2026-12-17T03:33:02.357Z\"}]",
+    "quotaguard_score": "-40",
+    "quotaguard_daily_history": "[{\"date\":\"2026-12-16\",\"bonus\":10,\"score\":-40,\"limits\":[{\"name\":\"Test\",\"count\":0,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"},{\"name\":\"Test dette\",\"count\":0,\"max\":2,\"unit\":\"fois\",\"mode\":\"strict\"}]},{\"date\":\"2026-12-16\",\"bonus\":5,\"score\":-50,\"limits\":[{\"name\":\"Test\",\"count\":0,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"},{\"name\":\"Test dette\",\"count\":6,\"max\":2,\"unit\":\"fois\",\"mode\":\"strict\"}]},{\"date\":\"2026-12-16\",\"bonus\":0,\"score\":5,\"limits\":[{\"name\":\"Test\",\"count\":4,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"}]},{\"date\":\"2026-12-16\",\"bonus\":0,\"score\":10,\"limits\":[{\"name\":\"Test\",\"count\":4,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"}]},{\"date\":\"2026-12-16\",\"bonus\":5,\"score\":15,\"limits\":[{\"name\":\"Test\",\"count\":0,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"}]},{\"date\":\"2026-12-16\",\"bonus\":5,\"score\":10,\"limits\":[{\"name\":\"Test\",\"count\":0,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"}]},{\"date\":\"2026-12-16\",\"bonus\":5,\"score\":5,\"limits\":[{\"name\":\"Test\",\"count\":0,\"max\":3,\"unit\":\"fois\",\"mode\":\"cool\"}]}]",
+    "quotaguard_settings": "{\"confirm\":true,\"vibration\":true,\"compact\":false}",
+    "quotaguard_active_date": "2026-12-17",
+    "quotaguard_streak_bonus": "0"
+  }
 }
