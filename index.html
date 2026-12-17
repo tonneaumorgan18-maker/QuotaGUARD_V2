@@ -424,6 +424,15 @@ body > section:not(#limitForm):not(#adminPanel) { width: 100% !important; paddin
 </section>
 <button id="adminButton" hidden aria-label="Panel admin" title="Panel admin" style="position:fixed; left:24px; bottom:24px; width:52px; height:52px; border-radius:50%; background:#1e293b; color:white; border:1px solid #475569; font-size:22px; cursor:pointer; z-index:10;">🔐</button>
 
+  <section id="backupSection" style="margin-top:24px;">
+  <h2>💾 Sauvegarde</h2>
+  <p style="color:#cbd5e1; line-height:1.55;">Exporte tes limites, ton score et ton historique dans un fichier JSON, ou restaure une sauvegarde.</p>
+  <div style="display:grid; gap:12px; margin-top:16px;">
+    <button onclick="exportQuotaGuard()" style="padding:16px; border:0; border-radius:18px; background:linear-gradient(135deg,#0891b2,#22d3ee); color:#ecfeff; font-weight:bold; cursor:pointer;">⬇️ Exporter en JSON</button>
+    <button onclick="document.getElementById('importFile').click()" style="padding:16px; border:1px solid rgba(103,232,249,0.65); border-radius:18px; background:rgba(15,23,42,0.92); color:#e0f2fe; font-weight:bold; cursor:pointer;">⬆️ Importer un JSON</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden onchange="importQuotaGuard(event)">
+  </div>
+</section>
 <section id="adminPanel" hidden style="position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); width:min(560px, calc(100% - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:linear-gradient(145deg, rgba(15,23,42,0.98), rgba(30,27,75,0.98)); border:1px solid rgba(251,191,36,0.75); border-radius:28px; padding:26px; z-index:30; box-shadow:0 0 0 9999px rgba(2,6,23,0.78), 0 24px 80px rgba(0,0,0,0.65), 0 0 42px rgba(245,158,11,0.28); backdrop-filter:blur(16px);">
   <div style="display:flex; align-items:center; gap:14px;">
     <div style="width:56px; height:56px; border-radius:18px; background:linear-gradient(135deg,#f59e0b,#facc15); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 10px 28px rgba(245,158,11,0.38);">🔐</div>
