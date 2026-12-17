@@ -424,11 +424,61 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
   <div id="rhythmWeek" style="display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:16px;"></div>
   <p id="rhythmMessage" style="margin:16px 0 0; color:#a5f3fc; font-weight:bold;"></p>
 </section>
+<section style="margin-top:24px; background:linear-gradient(145deg,rgba(8,47,73,0.92),rgba(15,23,42,0.96)); border:1px solid rgba(103,232,249,0.45); border-radius:24px; padding:22px; box-shadow:0 18px 44px rgba(0,0,0,0.35);">
+  <h2 style="margin-top:0; color:#a5f3fc;">📊 Salon statistique</h2>
+  <p style="color:#cbd5e1; line-height:1.6;">Découvre tes progrès, tes journées respectées et ton meilleur rythme.</p>
+  <button onclick="openStatsPage()" style="width:100%; padding:16px; border:0; border-radius:18px; background:linear-gradient(135deg,#06b6d4,#22c55e); color:white; font-size:17px; font-weight:bold; cursor:pointer;">Ouvrir mes statistiques</button>
+</section>
+<section id="statsPage" hidden style="position:fixed; inset:0; z-index:45; overflow-y:auto; padding:24px 16px 120px; background:radial-gradient(circle at 50% -8%,rgba(34,211,238,0.36),transparent 40%),radial-gradient(circle at 0% 45%,rgba(34,197,94,0.22),transparent 38%),linear-gradient(165deg,#020617,#0f172a 55%,#111827); color:#e2e8f0;">
+  <div style="width:min(430px,100%); margin:0 auto;">
+    <button onclick="document.getElementById('statsPage').hidden=true" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.9); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
+    <div style="text-align:center; margin:28px 0 22px;">
+      <div style="font-size:68px;">📊</div>
+      <h2 style="font-size:40px; margin:8px 0; color:#a5f3fc;">Salon statistique</h2>
+      <p style="color:#cbd5e1; line-height:1.6;">Tes progrès, jour après jour.</p>
+    </div>
+    <div id="statsContent"></div>
+  </div>
+</section>
+<section style="margin-top:24px; text-align:center; background:linear-gradient(145deg,rgba(69,26,3,0.88),rgba(15,23,42,0.96)); border:1px solid rgba(253,224,71,0.45); border-radius:24px; padding:22px; box-shadow:0 18px 44px rgba(0,0,0,0.35);">
+  <h2 style="margin-top:0; color:#fde68a;">🎬 Crédits des créateurs</h2>
+  <p style="color:#e2e8f0; line-height:1.6;">Découvre la personne derrière QuotaGuard.</p>
+  <button onclick="document.getElementById('creditsPage').hidden=false;document.getElementById('creditsPage').scrollTop=0" style="width:100%; padding:16px; border:0; border-radius:18px; background:linear-gradient(135deg,#f59e0b,#facc15); color:#451a03; font-size:17px; font-weight:bold; cursor:pointer;">Voir les crédits</button>
+</section>
+<section id="creditsPage" hidden style="position:fixed; inset:0; z-index:46; overflow-y:auto; padding:24px 16px 120px; background:radial-gradient(circle at 50% -8%,rgba(250,204,21,0.34),transparent 40%),radial-gradient(circle at 0% 45%,rgba(34,211,238,0.20),transparent 38%),linear-gradient(165deg,#020617,#0f172a 55%,#111827); color:#e2e8f0;">
+  <div style="width:min(430px,100%); margin:0 auto; text-align:center;">
+    <div style="text-align:left;">
+      <button onclick="document.getElementById('creditsPage').hidden=true" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.9); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
+    </div>
+    <div style="font-size:76px; margin-top:34px; filter:drop-shadow(0 0 30px rgba(250,204,21,0.55));">🛡️</div>
+    <h2 style="font-size:44px; margin:10px 0 6px; color:#fde68a;">QuotaGuard</h2>
+    <p style="color:#cbd5e1; line-height:1.65;">Pose tes limites du jour, garde ton rythme<br>et repars à zéro à minuit.</p>
+    <div style="margin-top:34px; background:rgba(15,23,42,0.9); border:1px solid rgba(253,224,71,0.45); border-radius:28px; padding:30px 22px; box-shadow:0 22px 54px rgba(0,0,0,0.42);">
+      <div style="font-size:58px;">👑</div>
+      <p style="color:#facc15; font-weight:bold; letter-spacing:2px; margin:12px 0 4px;">CRÉATEUR</p>
+      <h3 style="font-size:42px; margin:0; color:white;">Fauchex</h3>
+      <p style="color:#cbd5e1; line-height:1.7; margin-top:18px;">Idée originale<br>Conception de l’application<br>Design et expérience utilisateur<br>Tests et améliorations</p>
+    </div>
+    <div style="margin-top:18px; background:rgba(15,23,42,0.82); border:1px solid rgba(103,232,249,0.35); border-radius:24px; padding:24px; line-height:1.7;">
+      <h3 style="margin-top:0; color:#a5f3fc;">❤️ Merci</h3>
+      <p style="color:#e2e8f0;">Merci à toutes les personnes qui utilisent QuotaGuard et qui avancent chaque jour, un petit pas à la fois.</p>
+      <p style="color:#94a3b8;">QuotaGuard - Créé par Fauchex</p>
+    </div>
+  </div>
+</section>
 <section id="historySection" style="background:rgba(34,197,94,0.12); border:1px solid rgba(74,222,128,0.45); border-radius:20px; padding:20px; margin-top:20px; max-width:520px; backdrop-filter:blur(12px); box-shadow:0 18px 40px rgba(0,0,0,0.25);">
   <h2 style="color:#86efac; margin-top:0;">📜 Historique</h2>
   <div id="historyInfo" style="position:relative; background:rgba(21,128,61,0.28); border:1px solid rgba(134,239,172,0.55); border-radius:14px; padding:14px 42px 14px 14px; margin-bottom:14px; backdrop-filter:blur(10px);">
   <button aria-label="Fermer" title="Fermer" onclick="document.getElementById('historyInfo').hidden=true" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(220,252,231,0.18); color:#dcfce7; font-weight:bold; cursor:pointer;">✕</button>
   <p style="color:#dcfce7; margin:0;">Tous les jours et toutes les limites créées apparaîtront ici.</p>
+</div>
+<div style="margin-bottom:16px;">
+  <input id="historySearch" type="search" placeholder="🔎 Rechercher une limite…" oninput="setHistorySearch(this.value)" style="width:100%; box-sizing:border-box; padding:15px 16px; border-radius:16px; border:1px solid rgba(134,239,172,0.55); background:rgba(2,6,23,0.72); color:white; font-size:16px; outline:none;">
+  <div style="display:flex; gap:8px; margin-top:10px;">
+    <button id="historyFilterAll" onclick="setHistoryFilter('all')" style="flex:1; padding:12px 6px; border-radius:14px; border:1px solid #67e8f9; background:#164e63; color:white; font-weight:bold; cursor:pointer;">Tout</button>
+    <button id="historyFilterRespected" onclick="setHistoryFilter('respected')" style="flex:1; padding:12px 6px; border-radius:14px; border:1px solid rgba(134,239,172,0.55); background:rgba(21,128,61,0.35); color:#dcfce7; font-weight:bold; cursor:pointer;">✅ Respectées</button>
+    <button id="historyFilterExceeded" onclick="setHistoryFilter('exceeded')" style="flex:1; padding:12px 6px; border-radius:14px; border:1px solid rgba(248,113,113,0.65); background:rgba(127,29,29,0.45); color:#fee2e2; font-weight:bold; cursor:pointer;">⚠️ Dépassées</button>
+  </div>
 </div>
   <div id="historyList">
     <p style="color:#dcfce7;">Aucun historique pour le moment.</p>
@@ -458,7 +508,7 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
     <div id="settingsBackup"></div>
   </div>
 </section>
-<section id="backupSection" style="margin-top:24px;">
+<section id="backupSection" hidden style="margin-top:24px;">
   <h2>💾 Sauvegarde</h2>
   <p style="color:#cbd5e1; line-height:1.55;">Exporte tes limites, ton score et ton historique dans un fichier JSON, ou restaure une sauvegarde.</p>
   <div style="display:grid; gap:12px; margin-top:16px;">
@@ -752,6 +802,30 @@ function escapeHtml(value) {
 function effectiveMax(limit) {
   return Math.max(0, limit.max - (limit.debt || 0));
 }
+let historySearchText = '';
+let historyFilterMode = 'all';
+
+function setHistorySearch(value) {
+  historySearchText = value.trim().toLowerCase();
+  renderLimits();
+}
+
+function setHistoryFilter(mode) {
+  historyFilterMode = mode;
+  document.getElementById('historyFilterAll').style.opacity = mode === 'all' ? '1' : '0.55';
+  document.getElementById('historyFilterRespected').style.opacity = mode === 'respected' ? '1' : '0.55';
+  document.getElementById('historyFilterExceeded').style.opacity = mode === 'exceeded' ? '1' : '0.55';
+  renderLimits();
+}
+
+function historyLimitVisible(limit) {
+  const matchesSearch = !historySearchText || limit.name.toLowerCase().includes(historySearchText);
+  const exceeded = limit.count > limit.max;
+  const matchesFilter = historyFilterMode === 'all'
+    || (historyFilterMode === 'respected' && !exceeded)
+    || (historyFilterMode === 'exceeded' && exceeded);
+  return matchesSearch && matchesFilter;
+}
 function renderLimits() {  checkNewDay();  renderScore();
   limitsList.innerHTML = limits.length ? limits.map(limit => `
     <article style="background:#0f172a; border:1px solid #334155; border-radius:14px; padding:14px; margin-top:12px; position:relative;">
@@ -767,13 +841,15 @@ function renderLimits() {  checkNewDay();  renderScore();
     </article>`).join('') : '<p>Aucune limite pour le moment.</p>';
 
    const archiveHtml = dailyHistory.map(day => {
-  const limitsHtml = day.limits.map(limit => {
+  const visibleLimits = day.limits.filter(historyLimitVisible);
+  if (!visibleLimits.length) return '';
+  const limitsHtml = visibleLimits.map(limit => {
     const exceeded = limit.count > limit.max;
     return `<div style="color:${exceeded ? '#fca5a5' : '#e2e8f0'}; background:${exceeded ? 'rgba(220,38,38,0.16)' : 'transparent'}; border-left:4px solid ${exceeded ? '#ef4444' : '#22c55e'}; border-radius:10px; padding:8px 10px; margin-top:8px; font-weight:${exceeded ? 'bold' : 'normal'};">${exceeded ? '⚠️ Dépassement · ' : '✅ Respectée · '}${escapeHtml(limit.name)} — ${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode}</div>`;
   }).join('');
-  return `<div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:16px; padding:16px;"><strong>${new Date(day.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong><div style="color:#bbf7d0; margin-top:6px;">Bonus : +${day.bonus} points · Score : ${day.score} points</div>${limitsHtml}</div>`;
+  return `<div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:16px; padding:16px; margin-top:12px;"><strong>${new Date(day.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong><div style="color:#bbf7d0; margin-top:6px;">Bonus : +${day.bonus} points · Score : ${day.score} points</div>${limitsHtml}</div>`;
 }).join('');
-  const creationHtml = [...limits].reverse().map(limit => `
+const creationHtml = (historyFilterMode === 'all' ? [...limits].filter(limit => !historySearchText || limit.name.toLowerCase().includes(historySearchText)) : []).reverse().map(limit => `
     <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:14px; padding:14px; margin-top:12px;">
       <strong>${new Date(limit.createdAt).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
       <div style="color:#bbf7d0; margin-top:6px;">${escapeHtml(limit.name)} — limite ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>
@@ -1053,7 +1129,7 @@ function saveSettings() {
     compact: document.getElementById('settingCompact').checked
 };
   localStorage.setItem('quotaguard_settings', JSON.stringify(quotaSettings));
-  applySettings();
+   applySettings();
  } function renderRhythm() {
   const box = document.getElementById('rhythmWeek');
   const message = document.getElementById('rhythmMessage');
@@ -1100,6 +1176,90 @@ function renderDailyThought() {
   document.getElementById('dailyThought').textContent = '« ' + thoughts[dayNumber % thoughts.length] + ' »';
 }
 renderDailyThought();
+function openStatsPage() {
+  var total = 0;
+  var respected = 0;
+  var exceeded = 0;
+  var perfectDays = 0;
+  var bonus = 0;
+
+  dailyHistory.forEach(function(day) {
+    var dayLimits = day.limits || [];
+    var dayPerfect = dayLimits.length > 0;
+    bonus += day.bonus || 0;
+
+    dayLimits.forEach(function(limit) {
+      total++;
+      if (limit.count > limit.max) {
+        exceeded++;
+        dayPerfect = false;
+      } else {
+        respected++;
+      }
+    });
+
+    if (dayPerfect) perfectDays++;
+  });
+
+  var rate = total ? Math.round(respected / total * 100) : 0;
+  var todayRespected = limits.filter(function(limit) {
+    return limit.count <= limit.max;
+  }).length;
+
+  function card(icon, value, label) {
+    return '<div style="background:rgba(15,23,42,0.9);border:1px solid rgba(103,232,249,0.4);border-radius:20px;padding:18px;text-align:center;">'
+      + '<div style="font-size:30px;">' + icon + '</div>'
+      + '<strong style="display:block;font-size:30px;color:#a5f3fc;margin-top:6px;">' + value + '</strong>'
+      + '<span style="color:#cbd5e1;">' + label + '</span></div>';
+  }
+
+  var bars = '';
+  for (var i = 13; i >= 0; i--) {
+    var date = new Date();
+    date.setDate(date.getDate() - i);
+    var key = calendarKey(date);
+    var found = null;
+
+    if (i === 0) {
+      found = { limits: limits };
+    } else {
+      dailyHistory.forEach(function(day) {
+        if ((day.date || day.dateKey) === key) found = day;
+      });
+    }
+
+    var list = found && found.limits ? found.limits : [];
+    var good = list.filter(function(limit) {
+      return limit.count <= limit.max;
+    }).length;
+    var percent = list.length ? Math.round(good / list.length * 100) : 0;
+    var color = !list.length ? '#334155' : percent === 100 ? (i === 0 ? '#22d3ee' : '#22c55e') : percent >= 50 ? '#f59e0b' : '#ef4444';
+
+    bars += '<div style="flex:1;text-align:center;">'
+      + '<div style="height:130px;display:flex;align-items:flex-end;">'
+      + '<div style="width:100%;height:' + Math.max(8, percent) + '%;min-height:8px;background:' + color + ';border-radius:8px 8px 3px 3px;"></div>'
+      + '</div><small style="color:#94a3b8;">' + date.getDate() + '</small></div>';
+  }
+
+  document.getElementById('statsContent').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">'
+    + card('🎯', rate + '%', 'de limites respectées')
+    + card('✅', perfectDays, 'journées parfaites')
+    + card('⚠️', exceeded, 'dépassements archivés')
+    + card('⭐', '+' + bonus, 'points de bonus')
+    + card('📅', dailyHistory.length, 'journées archivées')
+    + card('🌅', todayRespected + ' / ' + limits.length, 'limites respectées aujourd’hui')
+    + '</div>'
+    + '<section style="margin-top:18px;background:rgba(15,23,42,0.9);border:1px solid rgba(103,232,249,0.4);border-radius:24px;padding:20px;">'
+    + '<h3 style="margin-top:0;color:#a5f3fc;">📈 Tes 14 derniers jours</h3>'
+    + '<p style="color:#cbd5e1;">Plus la barre est haute, plus tes limites ont été respectées.</p>'
+    + '<div style="display:flex;gap:5px;align-items:flex-end;">' + bars + '</div>'
+    + '</section>';
+
+  var page = document.getElementById('statsPage');
+  page.hidden = false;
+  page.scrollTop = 0;
+}
 function openBackupTutorial() {
   let box = document.getElementById('backupTutorialWindow');
   if (!box) {
@@ -1130,13 +1290,77 @@ function closeBackupTutorial() {
 }
 
 function openSettingsPage() {
-  document.getElementById('settingsBackup').appendChild(document.getElementById('backupSection'));
+  const backup = document.getElementById('backupSection');
+document.getElementById('settingsBackup').appendChild(backup);
+backup.hidden = false;
   document.getElementById('settingsPage').hidden = false;
 }
 function closeSettingsPage() {
   document.getElementById('settingsPage').hidden = true;
 }
 applySettings();
+ (function organiseHome() {
+  const title = document.getElementById('appTitle');
+  const intro = title.nextElementSibling;
+  const thought = document.getElementById('thoughtSection');
+  const limitsSection = document.getElementById('limitsList').closest('section');
+  const history = document.getElementById('historySection');
+  const score = document.getElementById('scoreValue').closest('section');
+  const rhythm = document.getElementById('rhythmSection');
+
+  document.querySelectorAll('button').forEach(button => {
+    if (button.textContent.includes('Ouvrir mes statistiques') || button.textContent.includes('Voir les crédits')) {
+      const card = button.closest('section');
+      if (card) card.hidden = true;
+    }
+  });
+
+  const shortcuts = document.createElement('div');
+  shortcuts.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin:14px 0 4px;';
+  shortcuts.innerHTML = `
+    <button onclick="openStatsPage()" title="Statistiques" aria-label="Statistiques" style="width:48px;height:48px;border-radius:16px;border:1px solid rgba(103,232,249,.55);background:rgba(8,47,73,.9);font-size:24px;cursor:pointer;">📊</button>
+    <button onclick="document.getElementById('creditsPage').hidden=false;document.getElementById('creditsPage').scrollTop=0" title="Crédits des créateurs" aria-label="Crédits des créateurs" style="width:48px;height:48px;border-radius:16px;border:1px solid rgba(253,224,71,.55);background:rgba(69,26,3,.9);font-size:24px;cursor:pointer;">🎬</button>`;
+  intro.after(shortcuts);
+
+  history.style.marginTop = '12px';
+  shortcuts.after(thought, score, limitsSection, rhythm, history);
+})();
+
+(function addStreakBadge() {
+  const days = [...dailyHistory].sort((a, b) =>
+    String(a.date || a.dateKey).localeCompare(String(b.date || b.dateKey))
+  );
+  let streak = 0;
+
+  for (let i = days.length - 1; i >= 0; i--) {
+    const list = days[i].limits || [];
+    if (list.length && list.every(limit => limit.count <= limit.max)) streak++;
+    else break;
+  }
+
+  const archivedStreak = streak;
+if (limits.length && limits.every(limit => limit.count <= limit.max)) streak++;
+
+let claimed = Number(localStorage.getItem('quotaguard_streak_bonus')) || 0;
+if (archivedStreak < claimed) claimed = 0;
+const milestone = Math.floor(archivedStreak / 5) * 5;
+if (milestone > claimed) {
+  const points = (milestone - claimed) / 5 * 20;
+  score += points;
+  localStorage.setItem('quotaguard_score', String(score));
+  localStorage.setItem('quotaguard_streak_bonus', String(milestone));
+  renderScore();
+  alert('🔥 Bonus de série : +' + points + ' points pour ' + milestone + ' journées parfaites !');
+} else {
+  localStorage.setItem('quotaguard_streak_bonus', String(claimed));
+}
+  const badge = document.createElement('div');
+  badge.style.cssText = 'margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(249,115,22,.28),rgba(250,204,21,.16));border:1px solid rgba(251,146,60,.55);color:#ffedd5;font-weight:bold;text-align:center;';
+  badge.textContent = streak > 0
+    ? '🔥 Série en cours : ' + streak + (streak > 1 ? ' journées parfaites' : ' journée parfaite')
+    : '🌱 Ta prochaine journée parfaite commence aujourd’hui';
+  document.getElementById('scoreValue').closest('section').appendChild(badge);
+})();
 </script>
 </body>
 </html>
