@@ -1415,6 +1415,78 @@ if (milestone > claimed) {
     if (!menu.contains(event.target)) menu.hidden = true;
   });
 })();
+(function completeMoreMenu() {
+  const menu = document.getElementById('moreMenu');
+  const settings = document.getElementById('moreSettingsButton');
+  if (!menu || !settings) return;
+  menu.style.width = '240px';
+  settings.style.marginTop = '8px';
+
+  function addItem(label, action) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(34,211,238,.12);color:#e0f2fe;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+    button.addEventListener('click', () => {
+      menu.hidden = true;
+      action();
+    });
+    menu.insertBefore(button, settings);
+  }
+
+  addItem('📊  Statistiques', openStatsPage);
+  addItem('🏆  Rangs', openRankPage);
+  addItem('🎬  Crédits', () => {
+    const page = document.getElementById('creditsPage');
+    page.hidden = false;
+    page.scrollTop = 0;
+  });
+
+  document.querySelectorAll('button[title="Statistiques"], button[title="Crédits des créateurs"]').forEach(button => {
+    if (button.parentElement) button.parentElement.style.display = 'none';
+  });
+  const trophy = document.getElementById('rankFloatingButton');
+  if (trophy) trophy.style.display = 'none';
+})();
+(function addHelpToMoreMenu() {
+  const menu = document.getElementById('moreMenu');
+  const settings = document.getElementById('moreSettingsButton');
+  if (!menu || !settings) return;
+
+  const page = document.createElement('section');
+  page.id = 'helpPage';
+  page.hidden = true;
+  page.style.cssText = 'position:fixed;inset:0;z-index:48;overflow-y:auto;padding:24px 16px 120px;background:radial-gradient(circle at 50% -8%,rgba(34,211,238,.3),transparent 42%),linear-gradient(165deg,#020617,#0f172a 58%,#111827);color:#e2e8f0;';
+  page.innerHTML = `
+    <div style="width:min(430px,100%);margin:0 auto;">
+      <button id="closeHelpPage" style="border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.9);color:white;border-radius:999px;padding:12px 18px;font-weight:bold;cursor:pointer;">← Retour</button>
+      <h2 style="font-size:42px;margin:28px 0 8px;">🎓 Aide</h2>
+      <p style="color:#bae6fd;font-size:18px;">QuotaGuard t’aide à respecter tes limites chaque jour, sans te punir trop fort.</p>
+      ${[
+        ['➕ Créer une limite', 'Appuie sur le grand bouton + au centre de la barre du bas. Choisis un nom, un maximum, une unité et le mode Cool ou Strict.'],
+        ['👆 Utiliser le bouton +1', 'Chaque fois que tu fais l’action, appuie sur +1. La barre avance vers ta limite du jour.'],
+        ['😌 Mode Cool', 'Si tu dépasses la limite, tu perds 5 points. C’est le mode doux.'],
+        ['🔥 Mode Strict', 'Si tu dépasses la limite, tu perds 15 points et ta limite du lendemain peut être réduite par la dette Strict.'],
+        ['⭐ Score et rangs', 'À minuit, chaque limite respectée donne +5 points. Ton score te fait monter de rang : Fragile, Bronze, Argent, Or puis Diamant.'],
+        ['🔥 Série parfaite', 'Quand toutes tes limites sont respectées, ta série augmente. Tous les 5 jours parfaits, tu gagnes un bonus de 20 points.'],
+        ['🌙 Minuit', 'À minuit, la journée est rangée dans l’historique et les compteurs repartent à zéro.'],
+        ['💾 Sauvegarde', 'Dans ⋯ Plus → Paramètres, tu peux exporter tes données dans un fichier JSON et les importer plus tard.']
+      ].map(item => `<div style="margin-top:14px;padding:18px;border-radius:20px;background:rgba(15,23,42,.72);border:1px solid rgba(103,232,249,.28);"><h3 style="margin:0 0 8px;color:#a5f3fc;">${item[0]}</h3><p style="margin:0;line-height:1.55;">${item[1]}</p></div>`).join('')}
+    </div>`;
+  document.body.appendChild(page);
+
+  const button = document.createElement('button');
+  button.textContent = '🎓  Aide';
+  button.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(34,211,238,.12);color:#e0f2fe;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+  button.addEventListener('click', () => {
+    menu.hidden = true;
+    page.hidden = false;
+    page.scrollTop = 0;
+  });
+  menu.insertBefore(button, settings);
+  document.getElementById('closeHelpPage').addEventListener('click', () => {
+    page.hidden = true;
+  });
+})();
 </script>
 </body>
 </html>
