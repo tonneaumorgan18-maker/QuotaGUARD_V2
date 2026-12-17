@@ -481,8 +481,9 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
     </div>
   </div>
 </section>
-<section id="historySection" style="background:rgba(34,197,94,0.12); border:1px solid rgba(74,222,128,0.45); border-radius:20px; padding:20px; margin-top:20px; max-width:520px; backdrop-filter:blur(12px); box-shadow:0 18px 40px rgba(0,0,0,0.25);">
+<section id="historySection" hidden style="position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(430px,100%);height:100dvh;overflow-y:auto;z-index:44;box-sizing:border-box;background:radial-gradient(circle at 50% -8%,rgba(34,197,94,.34),transparent 42%),linear-gradient(165deg,#020617,#052e16 55%,#0f172a);border-left:1px solid rgba(74,222,128,.45);border-right:1px solid rgba(74,222,128,.45);padding:84px 18px 120px;box-shadow:0 0 60px rgba(0,0,0,.55);">
   <h2 style="color:#86efac; margin-top:0;">📜 Historique</h2>
+    <button onclick="document.getElementById('historySection').hidden=true" style="border:1px solid rgba(134,239,172,.65);background:rgba(5,46,22,.92);color:white;border-radius:999px;padding:12px 18px;font-weight:bold;cursor:pointer;">← Retour</button>
   <div id="historyInfo" style="position:relative; background:rgba(21,128,61,0.28); border:1px solid rgba(134,239,172,0.55); border-radius:14px; padding:14px 42px 14px 14px; margin-bottom:14px; backdrop-filter:blur(10px);">
   <button aria-label="Fermer" title="Fermer" onclick="document.getElementById('historyInfo').hidden=true" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(220,252,231,0.18); color:#dcfce7; font-weight:bold; cursor:pointer;">✕</button>
   <p style="color:#dcfce7; margin:0;">Tous les jours et toutes les limites créées apparaîtront ici.</p>
@@ -599,7 +600,7 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
     <span style="display:block; font-size:12px; margin-top:2px;">Accueil</span>
   </button>
 
-  <button onclick="document.getElementById('historySection').scrollIntoView({behavior:'smooth'})" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+  <button onclick="document.getElementById('historySection').hidden=false;document.getElementById('historySection').scrollTop=0" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
     <span style="display:block; font-size:22px;">📜</span>
     <span style="display:block; font-size:12px; margin-top:2px;">Historique</span>
   </button>
@@ -705,6 +706,15 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
 </section>
 <section id="limitForm" hidden style="position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); width:min(520px, calc(100% - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:#1e293b; border:1px solid #22d3ee; border-radius:20px; padding:24px; box-sizing:border-box; box-shadow:0 0 0 100vmax rgba(0,0,0,0.65), 0 24px 60px rgba(0,0,0,0.45); z-index:20;">
   <h2>Nouvelle limite</h2>
+    <p style="color:#cbd5e1;margin:8px 0 10px;">Choisis un modèle ou crée le tien :</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:8px;">
+    <button type="button" onclick="limitName.value='Jeux vidéo';limitMax.value=3;limitUnit.value='session';limitMode.value='cool'" style="padding:12px;border:1px solid rgba(103,232,249,.55);border-radius:14px;background:rgba(8,47,73,.85);color:#e0f2fe;font-weight:bold;cursor:pointer;">🎮 Jeux vidéo</button>
+    <button type="button" onclick="limitName.value='Café';limitMax.value=3;limitUnit.value='fois';limitMode.value='cool'" style="padding:12px;border:1px solid rgba(251,191,36,.55);border-radius:14px;background:rgba(69,26,3,.85);color:#fef3c7;font-weight:bold;cursor:pointer;">☕ Café</button>
+    <button type="button" onclick="limitName.value='Écrans';limitMax.value=120;limitUnit.value='min';limitMode.value='strict'" style="padding:12px;border:1px solid rgba(167,139,250,.55);border-radius:14px;background:rgba(46,16,101,.85);color:#ede9fe;font-weight:bold;cursor:pointer;">📱 Écrans</button>
+    <button type="button" onclick="limitName.value='Dépenses';limitMax.value=20;limitUnit.value='€';limitMode.value='strict'" style="padding:12px;border:1px solid rgba(74,222,128,.55);border-radius:14px;background:rgba(5,46,22,.85);color:#dcfce7;font-weight:bold;cursor:pointer;">💶 Dépenses</button>
+    <button type="button" onclick="limitName.value='Réseaux sociaux';limitMax.value=60;limitUnit.value='min';limitMode.value='cool'" style="padding:12px;border:1px solid rgba(244,114,182,.55);border-radius:14px;background:rgba(80,7,36,.85);color:#fce7f3;font-weight:bold;cursor:pointer;">💬 Réseaux sociaux</button>
+    <button type="button" onclick="limitName.value='Grignotage';limitMax.value=2;limitUnit.value='fois';limitMode.value='cool'" style="padding:12px;border:1px solid rgba(251,146,60,.55);border-radius:14px;background:rgba(67,20,7,.85);color:#ffedd5;font-weight:bold;cursor:pointer;">🍪 Grignotage</button>
+  </div>
 
   <label style="display:block; margin:14px 0;">
     Nom de la limite<br>
@@ -975,8 +985,21 @@ function incrementLimit(id) {
   const message = penalty
     ? `Attention : tu vas dépasser ta limite "${limit.name}" (${limit.count} / ${limit.max} ${limit.unit}) et perdre ${penalty} points. Continuer quand même ?`
     : `Ajouter +1 à "${limit.name}" ?`;
-  if (!confirm(message)) return;
+    if (quotaSettings.confirm && !confirm(message)) return;
   limit.count++;
+    if (quotaSettings.vibration && navigator.vibrate) navigator.vibrate(penalty ? [80, 40, 80] : 35);
+      if (limit.count === effectiveMax(limit)) {
+    for (let i = 0; i < 28; i++) {
+      const star = document.createElement('span');
+      star.textContent = ['✨', '⭐', '💫'][i % 3];
+      star.style.cssText = 'position:fixed;left:50%;top:55%;z-index:10080;pointer-events:none;font-size:' + (18 + Math.random() * 22) + 'px;';
+      document.body.appendChild(star);
+      star.animate([
+        { transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+        { transform: 'translate(' + (Math.random() * 360 - 180) + 'px,' + (-120 - Math.random() * 260) + 'px) rotate(' + (Math.random() * 360) + 'deg) scale(1.25)', opacity: 0 }
+      ], { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.17,.84,.44,1)' }).onfinish = () => star.remove();
+    }
+  }
   if (penalty) {
     score -= penalty;
     localStorage.setItem('quotaguard_score', String(score));
@@ -1134,6 +1157,12 @@ function applySettings() {
   document.getElementById('settingVibration').checked = quotaSettings.vibration;
   document.getElementById('settingCompact').checked = quotaSettings.compact;
   document.body.classList.toggle('quota-compact', quotaSettings.compact);
+  if (!document.getElementById('quotaCompactStyle')) {
+    const compactStyle = document.createElement('style');
+    compactStyle.id = 'quotaCompactStyle';
+    compactStyle.textContent = 'body.quota-compact > section{padding:14px!important;margin:12px 0!important}body.quota-compact h2{font-size:24px!important}body.quota-compact article{padding:10px!important;margin-top:8px!important}';
+    document.head.appendChild(compactStyle);
+  }
 }
 function saveSettings() {
   quotaSettings = {
@@ -1444,7 +1473,7 @@ if (milestone > claimed) {
       menu.hidden = true;
       action();
     });
-    menu.insertBefore(button, settings);
+    menu.insertBefore(button, settings);  
   }
 
   addItem('📊  Statistiques', openStatsPage);
@@ -1454,6 +1483,14 @@ if (milestone > claimed) {
     page.hidden = false;
     page.scrollTop = 0;
   });
+    const discordButton = document.createElement('button');
+  discordButton.textContent = '💬  Discord QuotaGuard';
+  discordButton.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(88,101,242,.28);color:#e0e7ff;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+  discordButton.addEventListener('click', () => {
+    menu.hidden = true;
+    window.open('https://discord.gg/wXTzAWwjDf', '_blank');
+  });
+  menu.insertBefore(discordButton, settings);
 
   document.querySelectorAll('button[title="Statistiques"], button[title="Crédits des créateurs"]').forEach(button => {
     if (button.parentElement) button.parentElement.style.display = 'none';
@@ -1538,11 +1575,18 @@ if (milestone > claimed) {
   card.style.cssText = 'margin-top:16px;padding:18px;border-radius:22px;background:linear-gradient(145deg,rgba(8,47,73,.88),rgba(15,23,42,.92));border:1px solid rgba(34,211,238,.45);box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;';
   card.innerHTML = '<h2 style="margin:0 0 8px;color:#67e8f9;">🎯 Objectif du jour</h2><p id="dailyGoalText" style="margin:0;color:#e2e8f0;font-weight:bold;"></p><div style="height:14px;margin-top:14px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden;"><div id="dailyGoalBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#4ade80);transition:width .5s ease;"></div></div><p id="dailyGoalMessage" style="margin:12px 0 0;color:#cbd5e1;"></p>';
   thought.after(card);
+    const noteKey = 'quotaguard_note_' + new Date().toLocaleDateString('en-CA');
+  const note = document.createElement('textarea');
+  note.placeholder = '📝 Ta note du jour…';
+  note.value = localStorage.getItem(noteKey) || '';
+  note.style.cssText = 'width:100%;box-sizing:border-box;margin-top:16px;padding:14px;border-radius:16px;border:1px solid rgba(103,232,249,.45);background:rgba(2,6,23,.72);color:white;font-size:16px;resize:vertical;min-height:74px;outline:none;';
+  note.oninput = () => localStorage.setItem(noteKey, note.value);
+  card.appendChild(note);
 
   function updateDailyGoal() {
     let limits = [];
     try { limits = JSON.parse(localStorage.getItem('quotaguard_limits') || '[]'); } catch (error) {}
-    const respected = limits.filter(limit => Number(limit.current || 0) <= Math.max(0, Number(limit.max || 0) - Number(limit.debt || 0))).length;
+    const respected = limits.filter(limit => Number(limit.count || 0) <= Math.max(0, Number(limit.max || 0) - Number(limit.debt || 0))).length;
     const percent = limits.length ? Math.round((respected / limits.length) * 100) : 0;
     document.getElementById('dailyGoalText').textContent = limits.length ? respected + ' / ' + limits.length + ' limites respectées · ' + percent + ' %' : 'Crée ta première limite pour commencer.';
     document.getElementById('dailyGoalBar').style.width = percent + '%';
@@ -1591,6 +1635,301 @@ function importQuotaGuard(event) {
   reader.readAsText(file);
   event.target.value = '';
 }
+(function addStarryNight() {
+  const style = document.createElement('style');
+  style.textContent = `
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.6px),
+        radial-gradient(circle, rgba(103,232,249,.9) 0 1px, transparent 1.8px),
+        radial-gradient(circle, rgba(250,204,21,.85) 0 1px, transparent 1.7px);
+      background-size: 130px 130px, 190px 190px, 260px 260px;
+      background-position: 0 0, 55px 80px, 110px 35px;
+      opacity: .55;
+      animation: quotaStars 28s linear infinite;
+    }
+    body > section:not(#limitForm):not(#adminPanel) {
+      box-shadow: 0 24px 70px rgba(0,0,0,.48), 0 0 34px rgba(34,211,238,.16), inset 0 1px 0 rgba(255,255,255,.16) !important;
+    }
+    h1 { animation: quotaTitleGlow 3.2s ease-in-out infinite alternate; }
+    @keyframes quotaStars {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(90px,130px,0); }
+    }
+    @keyframes quotaTitleGlow {
+      from { filter: drop-shadow(0 0 16px rgba(34,211,238,.35)); }
+      to { filter: drop-shadow(0 0 34px rgba(167,139,250,.65)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::before, h1 { animation: none !important; }
+    }
+  `;
+  document.head.appendChild(style);
+})();
+(function addBadgeWall() {
+  const anchor = document.getElementById('dailyGoalSection') || document.getElementById('thoughtSection');
+  if (!anchor) return;
+  let limits = [], history = [];
+  try { limits = JSON.parse(localStorage.getItem('quotaguard_limits') || '[]'); } catch (e) {}
+  try { history = JSON.parse(localStorage.getItem('quotaguard_daily_history') || '[]'); } catch (e) {}
+  const score = Number(localStorage.getItem('quotaguard_score') || 0);
+  const perfectDays = history.filter(day => day.limits && day.limits.length && day.limits.every(limit => Number(limit.count || 0) <= Number(limit.max || 0))).length;
+  const badges = [
+    ['🌱', 'Premier pas', limits.length >= 1, 'Créer une limite'],
+    ['🎯', 'Journée parfaite', perfectDays >= 1, '1 journée parfaite'],
+    ['🔥', 'En feu', perfectDays >= 3, '3 journées parfaites'],
+    ['⭐', 'Étoile montante', score >= 30, 'Atteindre 30 points'],
+    ['🏆', 'Champion', score >= 110, 'Atteindre 110 points'],
+    ['💎', 'Diamant', score >= 150, 'Atteindre 150 points']
+  ];
+  const unlocked = badges.filter(badge => badge[2]).length;
+  const card = document.createElement('section');
+  card.style.cssText = 'margin-top:16px;padding:18px;border-radius:22px;background:linear-gradient(145deg,rgba(66,32,6,.82),rgba(15,23,42,.94));border:1px solid rgba(250,204,21,.45);box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;';
+  card.innerHTML = '<h2 style="margin:0;color:#fde68a;">🏅 Mes badges</h2><p style="color:#e2e8f0;font-weight:bold;">' + unlocked + ' / ' + badges.length + ' badges débloqués</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">' + badges.map(badge => '<div style="padding:14px 6px;border-radius:18px;background:' + (badge[2] ? 'rgba(250,204,21,.18)' : 'rgba(100,116,139,.16)') + ';border:1px solid ' + (badge[2] ? 'rgba(250,204,21,.65)' : 'rgba(100,116,139,.35)') + ';opacity:' + (badge[2] ? '1' : '.55') + ';"><div style="font-size:30px;">' + (badge[2] ? badge[0] : '🔒') + '</div><strong style="display:block;color:#f8fafc;font-size:13px;margin-top:6px;">' + badge[1] + '</strong><small style="color:#cbd5e1;">' + badge[3] + '</small></div>').join('') + '</div>';
+  anchor.after(card);
+})();
+(function moveBadgesToMoreMenu() {
+  const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Mes badges'));
+  const menu = document.getElementById('moreMenu');
+  const settings = document.getElementById('moreSettingsButton');
+  if (!title || !menu || !settings) return;
+
+  const badges = title.closest('section');
+  const page = document.createElement('div');
+  page.id = 'badgesPage';
+  page.hidden = true;
+  page.style.cssText = 'position:fixed;inset:0;z-index:9998;overflow-y:auto;padding:24px 16px 120px;background:linear-gradient(160deg,#020617,#111827);';
+  page.innerHTML = '<div style="width:min(430px,100%);margin:0 auto;"><button id="closeBadgesPage" style="border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.9);color:white;border-radius:999px;padding:12px 18px;font-weight:bold;cursor:pointer;">← Retour</button><div id="badgesPageContent"></div></div>';
+  document.body.appendChild(page);
+  page.querySelector('#badgesPageContent').appendChild(badges);
+  page.querySelector('#closeBadgesPage').addEventListener('click', () => page.hidden = true);
+
+  const button = document.createElement('button');
+  button.textContent = '🏅  Badges';
+  button.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(250,204,21,.14);color:#fef3c7;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+  button.addEventListener('click', () => {
+    menu.hidden = true;
+    page.hidden = false;
+    page.scrollTop = 0;
+  });
+  menu.insertBefore(button, settings);
+})();
+function decrementLimit(id) {
+  const limit = limits.find(item => item.id === id);
+  if (!limit || limit.count <= 0) return;
+  if (quotaSettings.confirm && !confirm('Retirer 1 à "' + limit.name + '" ?')) return;
+  const refund = limit.count > limit.max ? (limit.mode === 'strict' ? 15 : 5) : 0;
+  limit.count--;
+    if (quotaSettings.vibration && navigator.vibrate) navigator.vibrate(25);
+  if (refund) {
+    score += refund;
+    localStorage.setItem('quotaguard_score', String(score));
+  }
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  renderLimits();
+}
+
+(function addMinusButtons() {
+  function addButtons() {
+    document.querySelectorAll('button[onclick^="incrementLimit("]').forEach(plusButton => {
+      if (plusButton.nextElementSibling && plusButton.nextElementSibling.dataset.minusButton) return;
+      const id = plusButton.getAttribute('onclick').match(/\d+/)[0];
+      const minusButton = document.createElement('button');
+      minusButton.dataset.minusButton = 'true';
+      minusButton.textContent = '↩️ -1';
+      minusButton.style.cssText = 'margin-top:12px;margin-left:10px;background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.55);border-radius:10px;padding:10px 16px;font-weight:bold;cursor:pointer;';
+      minusButton.addEventListener('click', () => decrementLimit(Number(id)));
+      plusButton.after(minusButton);
+    });
+  }
+  addButtons();
+    new MutationObserver(addButtons).observe(document.getElementById('limitsList'), { childList: true, subtree: true });
+})();
+(function addMidnightCountdown() {
+  const anchor = document.getElementById('dailyGoalSection') || document.getElementById('thoughtSection');
+  if (!anchor) return;
+  const card = document.createElement('section');
+  card.style.cssText = 'margin-top:16px;padding:16px;border-radius:22px;background:linear-gradient(145deg,rgba(30,27,75,.88),rgba(15,23,42,.94));border:1px solid rgba(167,139,250,.5);box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;';
+  card.innerHTML = '<h2 style="margin:0;color:#c4b5fd;">🌙 Nouveau départ dans</h2><p id="midnightCountdown" style="margin:10px 0 0;color:#f8fafc;font-size:34px;font-weight:900;letter-spacing:1px;"></p><p style="margin:8px 0 0;color:#cbd5e1;">À minuit, tes compteurs repartent à zéro.</p>';
+  anchor.after(card);
+  function updateCountdown() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const seconds = Math.max(0, Math.floor((midnight - now) / 1000));
+    const hours = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor(seconds % 3600 / 60)).padStart(2, '0');
+    const rest = String(seconds % 60).padStart(2, '0');
+    document.getElementById('midnightCountdown').textContent = hours + ' h ' + minutes + ' min ' + rest + ' s';
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+})();
+(function makeCountdownFloating() {
+  const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Nouveau départ'));
+  if (!title) return;
+  const card = title.closest('section');
+  card.style.cssText += ';position:fixed;right:14px;bottom:104px;z-index:9997;width:190px;margin:0;padding:13px;border-radius:20px;backdrop-filter:blur(16px);cursor:pointer;';
+  title.style.fontSize = '16px';
+  const countdown = document.getElementById('midnightCountdown');
+  countdown.style.fontSize = '22px';
+  const details = card.querySelector('p:last-child');
+  details.style.display = 'none';
+  card.title = 'Clique pour réduire ou agrandir';
+  card.addEventListener('click', () => {
+    const reduced = card.dataset.reduced === 'true';
+    card.dataset.reduced = reduced ? 'false' : 'true';
+    title.style.display = reduced ? 'block' : 'none';
+    countdown.style.fontSize = reduced ? '22px' : '17px';
+    card.style.width = reduced ? '190px' : '132px';
+  });
+})();
+(function fixFloatingCountdownSize() {
+  const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Nouveau départ'));
+  if (!title) return;
+  const card = title.closest('section');
+  function setSize() {
+    const reduced = card.dataset.reduced === 'true';
+    card.style.setProperty('position', 'fixed', 'important');
+    card.style.setProperty('left', 'auto', 'important');
+    card.style.setProperty('right', '14px', 'important');
+    card.style.setProperty('bottom', '104px', 'important');
+    card.style.setProperty('width', reduced ? '132px' : '190px', 'important');
+    card.style.setProperty('margin', '0', 'important');
+    card.style.setProperty('padding', '13px', 'important');
+  }
+  setSize();
+  card.addEventListener('click', setSize);
+})();
+(function addThemeSwitcher() {
+  const menu = document.getElementById('moreMenu');
+  const settings = document.getElementById('moreSettingsButton');
+  if (!menu || !settings) return;
+  const themes = [
+    ['🌌 Nuit étoilée', 'transparent'],
+    ['🌅 Aurore', 'radial-gradient(circle at 15% 0%,rgba(251,146,60,.42),transparent 42%),radial-gradient(circle at 90% 25%,rgba(244,114,182,.34),transparent 45%)'],
+    ['🌲 Forêt magique', 'radial-gradient(circle at 15% 0%,rgba(34,197,94,.42),transparent 42%),radial-gradient(circle at 90% 25%,rgba(20,184,166,.34),transparent 45%)'],
+    ['👑 Or royal', 'radial-gradient(circle at 15% 0%,rgba(250,204,21,.38),transparent 42%),radial-gradient(circle at 90% 25%,rgba(245,158,11,.30),transparent 45%)']
+  ];
+  const glow = document.createElement('div');
+  glow.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .6s ease;';
+  document.body.appendChild(glow);
+  let index = Number(localStorage.getItem('quotaguard_theme') || 0) % themes.length;
+  const button = document.createElement('button');
+  button.style.cssText = 'width:100%;padding:15px;border:0;border-radius:15px;background:rgba(167,139,250,.16);color:#ede9fe;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;margin-bottom:8px;';
+  function applyTheme() {
+    glow.style.background = themes[index][1];
+    button.textContent = '🎨  Thème : ' + themes[index][0];
+    localStorage.setItem('quotaguard_theme', String(index));
+  }
+  button.addEventListener('click', () => {
+    index = (index + 1) % themes.length;
+    applyTheme();
+  });
+  menu.insertBefore(button, settings);
+  applyTheme();
+})();
+(function moveThemeToSettings() {
+  const button = Array.from(document.querySelectorAll('button')).find(item => item.textContent.includes('Thème :'));
+  const settingsPage = document.getElementById('settingsPage');
+  if (!button || !settingsPage) return;
+  const container = settingsPage.querySelector('div');
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:18px;padding:18px;border:1px solid rgba(167,139,250,.45);border-radius:20px;background:rgba(30,27,75,.72);';
+  box.innerHTML = '<strong style="display:block;color:#ede9fe;font-size:18px;margin-bottom:6px;">🎨 Apparence</strong><small style="display:block;color:#cbd5e1;margin-bottom:14px;">Choisis l’ambiance de QuotaGuard.</small>';
+  button.style.marginBottom = '0';
+  box.appendChild(button);
+  container.appendChild(box);
+})();
+(function makeThemeDropdown() {
+  const oldButton = Array.from(document.querySelectorAll('button')).find(item => item.textContent.includes('Thème :'));
+  if (!oldButton) return;
+  const themes = [
+    ['🌌 Nuit étoilée', 'linear-gradient(145deg,#020617,#164e63)'],
+    ['🌅 Aurore', 'linear-gradient(145deg,#7c2d12,#db2777)'],
+    ['🌲 Forêt magique', 'linear-gradient(145deg,#052e16,#0f766e)'],
+    ['👑 Or royal', 'linear-gradient(145deg,#713f12,#f59e0b)']
+  ];
+  oldButton.style.display = 'none';
+  const select = document.createElement('select');
+  select.style.cssText = 'width:100%;padding:15px;border:1px solid rgba(167,139,250,.65);border-radius:15px;background:#0f172a;color:#ede9fe;font-size:16px;font-weight:bold;cursor:pointer;';
+  themes.forEach((theme, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = theme[0];
+    select.appendChild(option);
+  });
+  const preview = document.createElement('div');
+  preview.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;';
+  function currentTheme() { return Number(localStorage.getItem('quotaguard_theme') || 0) % themes.length; }
+  function refresh() {
+    select.value = String(currentTheme());
+    Array.from(preview.children).forEach((card, index) => {
+      card.style.border = index === currentTheme() ? '3px solid #facc15' : '1px solid rgba(255,255,255,.28)';
+      card.style.opacity = index === currentTheme() ? '1' : '.72';
+    });
+  }
+  function chooseTheme(target) {
+    while (currentTheme() !== target) oldButton.click();
+    refresh();
+  }
+  themes.forEach((theme, index) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.textContent = theme[0];
+    card.style.cssText = 'min-height:74px;padding:12px;border-radius:18px;background:' + theme[1] + ';color:white;font-weight:bold;cursor:pointer;text-shadow:0 2px 8px rgba(0,0,0,.65);';
+    card.addEventListener('click', () => chooseTheme(index));
+    preview.appendChild(card);
+  });
+  select.addEventListener('change', () => chooseTheme(Number(select.value)));
+  oldButton.after(select, preview);
+  refresh();
+})();
+
+(function makeBackTextFloating() {
+  function styleBackText() {
+    document.querySelectorAll('button').forEach(button => {
+      if (!button.textContent.trim().startsWith('← Retour')) return;
+      if (!button._quotaPage) {
+        button._quotaPage = button.closest('section, div[id$="Page"]');
+        document.body.appendChild(button);
+      }
+      const page = button._quotaPage;
+      const pageVisible = page && !page.hidden && getComputedStyle(page).display !== 'none';
+      button.style.setProperty('display', pageVisible ? 'block' : 'none', 'important');
+      button.style.setProperty('position', 'fixed', 'important');
+      button.style.setProperty('top', 'max(12px, env(safe-area-inset-top))', 'important');
+      button.style.setProperty('left', 'max(14px, calc(50% - 201px))', 'important');
+      button.style.setProperty('z-index', '10060', 'important');
+      button.style.setProperty('padding', '11px 18px', 'important');
+      const themeGradients = [
+        'linear-gradient(135deg, rgba(8,145,178,.96), rgba(124,58,237,.94))',
+        'linear-gradient(135deg, rgba(234,88,12,.96), rgba(219,39,119,.94))',
+        'linear-gradient(135deg, rgba(22,163,74,.96), rgba(13,148,136,.94))',
+        'linear-gradient(135deg, rgba(217,119,6,.97), rgba(250,204,21,.94))'
+      ];
+      const themeIndex = Number(localStorage.getItem('quotaguard_theme') || 0) % themeGradients.length;
+      button.style.setProperty('background', themeGradients[themeIndex], 'important');
+      button.style.setProperty('border', '1px solid rgba(165,243,252,.85)', 'important');
+      button.style.setProperty('border-radius', '999px', 'important');
+      button.style.setProperty('box-shadow', '0 16px 38px rgba(0,0,0,.48), 0 0 26px rgba(34,211,238,.34), inset 0 1px 0 rgba(255,255,255,.35)', 'important');
+      button.style.setProperty('backdrop-filter', 'blur(14px)', 'important');
+      button.style.setProperty('color', 'white', 'important');
+      button.style.setProperty('font-size', '17px', 'important');
+      button.style.setProperty('font-weight', '900', 'important');
+      button.style.setProperty('letter-spacing', '.2px', 'important');
+      button.style.setProperty('text-shadow', '0 2px 10px rgba(0,0,0,.45)', 'important');
+      button.style.setProperty('cursor', 'pointer', 'important');
+    });
+  }
+  styleBackText();
+  setInterval(styleBackText, 500);
+})();
 </script>
 </body>
 </html>
