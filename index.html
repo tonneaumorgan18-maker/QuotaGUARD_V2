@@ -678,12 +678,17 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
 <script>
   const limitForm = document.getElementById('limitForm');
   document.getElementById('newLimitButton').onclick = () => {
-    limitForm.hidden = false;
-    limitForm.scrollIntoView({ behavior: 'smooth' });
-  };
-  document.getElementById('closeFormButton').onclick = () => {
-    limitForm.hidden = true;
-  };
+  editingLimitId = null;
+  document.getElementById('limitName').value = '';
+  document.getElementById('createLimitButton').textContent = 'Créer la limite';
+  limitForm.hidden = false;
+  limitForm.scrollIntoView({ behavior: 'smooth' });
+};
+document.getElementById('closeFormButton').onclick = () => {
+  editingLimitId = null;
+  document.getElementById('createLimitButton').textContent = 'Créer la limite';
+  limitForm.hidden = true;
+};
   const limitsList = document.getElementById('limitsList');
 const historyList = document.getElementById('historyList');
 let score = Number(localStorage.getItem('quotaguard_score')) || 0;
@@ -744,25 +749,30 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function effectiveMax(limit) {
+  return Math.max(0, limit.max - (limit.debt || 0));
+}
 function renderLimits() {  checkNewDay();  renderScore();
   limitsList.innerHTML = limits.length ? limits.map(limit => `
     <article style="background:#0f172a; border:1px solid #334155; border-radius:14px; padding:14px; margin-top:12px; position:relative;">
       <strong>${escapeHtml(limit.name)}</strong>
-      <div style="color:#cbd5e1; margin-top:6px;">${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>
+      <div style="color:#cbd5e1; margin-top:6px;">${limit.count} /${effectiveMax(limit)} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>
+      ${limit.debt ? `<div style="color:#fca5a5; margin-top:8px; font-weight:bold;">🔥 Dette Strict : -${limit.debt} ${escapeHtml(limit.unit)} aujourd’hui</div>` : ''}
 <div style="height:10px; background:#1e293b; border-radius:999px; overflow:hidden; margin-top:12px;">
-  <div style="height:100%; width:${Math.min(100, limit.count / limit.max * 100)}%; background:${limit.count > limit.max ? '#ef4444' : limit.count === limit.max ? '#f59e0b' : '#22c55e'}; border-radius:999px;"></div>
+  <div style="height:100%; width:${Math.min(100, limit.count / Math.max(1, effectiveMax(limit)) * 100)}%; background:${limit.count > limit.max ? '#ef4444' : limit.count === limit.max ? '#f59e0b' : '#22c55e'}; border-radius:999px;"></div>
 </div>
 <button onclick="incrementLimit(${limit.id})" style="margin-top:12px; background:#22d3ee; color:#082f49; border:0; border-radius:10px; padding:10px 16px; font-weight:bold; cursor:pointer;">+1</button>
+<button onclick="editLimit(${limit.id})" aria-label="Modifier cette limite" title="Modifier" style="position:absolute; top:14px; right:62px; width:40px; height:40px; border-radius:50%; border:1px solid #67e8f9; background:#164e63; color:white; cursor:pointer;">✏️</button>
 <button onclick="deleteLimit(${limit.id})" aria-label="Supprimer cette limite" title="Supprimer cette limite" style="position:absolute; top:12px; right:12px; width:42px; height:42px; border-radius:50%; background:#dc2626; color:white; border:1px solid #f87171; display:flex; align-items:center; justify-content:center; font-size:19px; cursor:pointer;">🗑</button>
     </article>`).join('') : '<p>Aucune limite pour le moment.</p>';
 
-   const archiveHtml = dailyHistory.map(day => `
-    <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:14px; padding:14px; margin-top:12px;">
-      <strong>${new Date(day.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
-      <div style="color:#bbf7d0; margin-top:6px;">Bonus : +${day.bonus} points · Score : ${day.score} points</div>
-      ${day.limits.map(limit => `<div style="color:#e2e8f0; margin-top:6px;">${escapeHtml(limit.name)} — ${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>`).join('')}
-    </div>
-  `).join('');
+   const archiveHtml = dailyHistory.map(day => {
+  const limitsHtml = day.limits.map(limit => {
+    const exceeded = limit.count > limit.max;
+    return `<div style="color:${exceeded ? '#fca5a5' : '#e2e8f0'}; background:${exceeded ? 'rgba(220,38,38,0.16)' : 'transparent'}; border-left:4px solid ${exceeded ? '#ef4444' : '#22c55e'}; border-radius:10px; padding:8px 10px; margin-top:8px; font-weight:${exceeded ? 'bold' : 'normal'};">${exceeded ? '⚠️ Dépassement · ' : '✅ Respectée · '}${escapeHtml(limit.name)} — ${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode}</div>`;
+  }).join('');
+  return `<div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:16px; padding:16px;"><strong>${new Date(day.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong><div style="color:#bbf7d0; margin-top:6px;">Bonus : +${day.bonus} points · Score : ${day.score} points</div>${limitsHtml}</div>`;
+}).join('');
   const creationHtml = [...limits].reverse().map(limit => `
     <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:14px; padding:14px; margin-top:12px;">
       <strong>${new Date(limit.createdAt).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
@@ -832,7 +842,15 @@ function adminAddPoints() {
 }
 
 function adminResetCounters() {
-  limits.forEach(limit => limit.count = 0);
+  limits.forEach(limit => {
+  const allowed = Math.max(0, limit.max - (limit.debt || 0));
+  if (limit.mode === 'strict' && limit.count > allowed) {
+    limit.debt = (limit.debt || 0) + (limit.count - allowed);
+  } else if (limit.debt) {
+    limit.debt = Math.max(0, limit.debt - 1);
+  }
+  limit.count = 0;
+});
   saveAdminState();
 }
 
@@ -878,6 +896,19 @@ function incrementLimit(id) {
   renderLimits();
 }
 
+let editingLimitId = null;
+function editLimit(id) {
+  const limit = limits.find(item => item.id === id);
+  if (!limit) return;
+  editingLimitId = id;
+  document.getElementById('limitName').value = limit.name;
+  document.getElementById('limitMax').value = limit.max;
+  document.getElementById('limitUnit').value = limit.unit;
+  document.getElementById('limitMode').value = limit.mode;
+  document.getElementById('createLimitButton').textContent = 'Enregistrer les modifications';
+  limitForm.hidden = false;
+  limitForm.scrollIntoView({ behavior: 'smooth' });
+}
 document.getElementById('createLimitButton').onclick = () => {
   const name = document.getElementById('limitName').value.trim();
   const max = Number(document.getElementById('limitMax').value);
@@ -885,15 +916,16 @@ document.getElementById('createLimitButton').onclick = () => {
     alert('Écris un nom et une limite d’au moins 1.');
     return;
   }
-  limits.push({
-    id: Date.now(),
-    name,
-    max,
-    unit: document.getElementById('limitUnit').value,
-    mode: document.getElementById('limitMode').value,
-    count: 0,
-    createdAt: new Date().toISOString()
-  });
+  const unit = document.getElementById('limitUnit').value;
+  const mode = document.getElementById('limitMode').value;
+  if (editingLimitId) {
+    const limit = limits.find(item => item.id === editingLimitId);
+    if (limit) Object.assign(limit, { name, max, unit, mode });
+  } else {
+    limits.push({ id: Date.now(), name, max, unit, mode, count: 0, createdAt: new Date().toISOString() });
+  }
+  editingLimitId = null;
+  document.getElementById('createLimitButton').textContent = 'Créer la limite';
   localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
   renderLimits();
   limitForm.hidden = true;
