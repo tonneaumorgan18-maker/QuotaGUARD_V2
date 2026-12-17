@@ -379,9 +379,7 @@ h2 {
     box-shadow: none !important;
   }
 }
-#floatingNav button:last-child {
-  display: none !important;
-}
+
 
 #appTitle {
   cursor: pointer;
@@ -394,6 +392,23 @@ body { padding: 20px 14px 170px!important;}
 h1 { font-size: clamp(34px, 10vw, 46px)!important; white-space: nowrap!important;}
 body > p { font-size: 16px!important;}
 body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%!important; padding: 20px!important;}
+#floatingNav {
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  padding: 8px !important;
+  background: linear-gradient(145deg, rgba(15,23,42,.94), rgba(8,47,73,.88)) !important;
+  border: 1px solid rgba(103,232,249,.55) !important;
+  box-shadow: 0 20px 55px rgba(0,0,0,.62), 0 0 34px rgba(34,211,238,.22) !important;
+}
+#floatingNav button {
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#floatingNav button:active { transform: scale(.94); }
+#floatingNav button.nav-active {
+  background: rgba(34,211,238,.18) !important;
+  color: #a5f3fc !important;
+  box-shadow: inset 0 0 0 1px rgba(103,232,249,.45);
+}
 #floatingNav { left: 50%!important; transform: translateX(-50%)!important; width: calc(100vw - 16px)!important; max-width: 414px!important;}
 #floatingNav button { min-width: 0!important; padding-left: 2px!important; padding-right: 2px!important;}
 #rankFloatingButton { left: auto!important; right: 14px!important; bottom: 112px!important; width: 56px!important; height: 56px!important;}
@@ -601,9 +616,7 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
   <span style="display:block; font-size:12px; margin-top:2px;">Calendrier</span>
 </button>
 
-  <button onclick="document.getElementById('adminButton').click()" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
-    <span style="display:block; font-size:22px;">🔐</span>
-    <span style="display:block; font-size:12px; margin-top:2px;">Admin</span>
+  
   </button>
 </nav>
 <button id="rankFloatingButton" onclick="openRankPage()" aria-label="Voir les rangs" title="Voir les rangs" style="position:fixed; left:calc(50% + 138px); bottom:116px; width:62px; height:62px; border-radius:50%; border:1px solid rgba(253,224,71,0.9); background:linear-gradient(145deg,#f59e0b,#facc15); color:#451a03; font-size:30px; cursor:pointer; z-index:26; box-shadow:0 18px 44px rgba(0,0,0,0.5), 0 0 34px rgba(250,204,21,0.45);">🏆</button><section id="rankPage" hidden style="position:fixed; inset:0; z-index:40; overflow-y:auto; background:radial-gradient(circle at top, rgba(250,204,21,0.24), transparent 38%), linear-gradient(160deg,#020617,#0f172a 55%,#111827); padding:24px 16px 48px;">
@@ -1360,6 +1373,47 @@ if (milestone > claimed) {
     ? '🔥 Série en cours : ' + streak + (streak > 1 ? ' journées parfaites' : ' journée parfaite')
     : '🌱 Ta prochaine journée parfaite commence aujourd’hui';
   document.getElementById('scoreValue').closest('section').appendChild(badge);
+})();
+(function activateFloatingNav() {
+  const buttons = [...document.querySelectorAll('#floatingNav button')];
+  const menuButtons = buttons.filter(button => button.textContent.trim() !== '+');
+  if (menuButtons[0]) menuButtons[0].classList.add('nav-active');
+  menuButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      menuButtons.forEach(item => item.classList.remove('nav-active'));
+      button.classList.add('nav-active');
+    });
+  });
+})();
+(function createMoreMenu() {
+  const nav = document.getElementById('floatingNav');
+  const buttons = [...nav.querySelectorAll('button')];
+  const settingsButton = buttons.find(button => button.textContent.includes('Paramètres'));
+  const calendarButton = buttons.find(button => button.textContent.includes('Calendrier'));
+  if (!settingsButton || !calendarButton) return;
+
+  nav.insertBefore(calendarButton, settingsButton);
+  settingsButton.removeAttribute('onclick');
+  settingsButton.innerHTML = '<span style="display:block;font-size:24px;line-height:1;">⋯</span><span style="display:block;font-size:12px;margin-top:2px;">Plus</span>';
+
+  const menu = document.createElement('div');
+  menu.id = 'moreMenu';
+  menu.hidden = true;
+  menu.style.cssText = 'position:fixed;right:max(14px,calc(50vw - 201px));bottom:104px;z-index:30;width:220px;padding:10px;border-radius:20px;background:linear-gradient(145deg,rgba(15,23,42,.97),rgba(8,47,73,.95));border:1px solid rgba(103,232,249,.55);box-shadow:0 20px 55px rgba(0,0,0,.62),0 0 30px rgba(34,211,238,.2);backdrop-filter:blur(16px);';
+  menu.innerHTML = '<button id="moreSettingsButton" style="width:100%;padding:15px;border:0;border-radius:15px;background:rgba(34,211,238,.16);color:#e0f2fe;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;">⚙️&nbsp; Paramètres</button>';
+  document.body.appendChild(menu);
+
+  settingsButton.addEventListener('click', event => {
+    event.stopPropagation();
+    menu.hidden = !menu.hidden;
+  });
+  document.getElementById('moreSettingsButton').addEventListener('click', () => {
+    menu.hidden = true;
+    openSettingsPage();
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) menu.hidden = true;
+  });
 })();
 </script>
 </body>
