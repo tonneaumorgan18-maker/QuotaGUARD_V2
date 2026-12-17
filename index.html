@@ -1,3325 +1,939 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuotaGuard — Limites quotidiennes</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta name="theme-color" content="#0f172a" />
-  <style>
-    :root {
-      --bg: #0f172a;
-      --bg-glow-1: rgba(56, 189, 248, 0.14);
-      --bg-glow-2: rgba(34, 197, 94, 0.06);
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --green: #22c55e;
-      --green-dark: #15803d;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-    }
-
-    body[data-wallpaper="forest"] {
-      --bg: #0b1915;
-      --bg-glow-1: rgba(52, 211, 153, 0.13);
-      --bg-glow-2: rgba(45, 212, 191, 0.07);
-      --surface: #132822;
-      --surface-2: #1b362e;
-      --border: #26483e;
-      --muted: #94b3a8;
-    }
-
-    body[data-wallpaper="sunset"] {
-      --bg: #171216;
-      --bg-glow-1: rgba(245, 158, 11, 0.12);
-      --bg-glow-2: rgba(251, 146, 60, 0.06);
-      --surface: #251d23;
-      --surface-2: #32272f;
-      --border: #453540;
-      --muted: #b3a1ad;
-    }
-
-    body[data-wallpaper="violet"] {
-      --bg: #111024;
-      --bg-glow-1: rgba(167, 139, 250, 0.14);
-      --bg-glow-2: rgba(56, 189, 248, 0.06);
-      --surface: #1c1a38;
-      --surface-2: #26234a;
-      --border: #373266;
-      --muted: #a4a0c9;
-    }
-
-    body[data-wallpaper="slate"] {
-      --bg: #111318;
-      --bg-glow-1: rgba(148, 163, 184, 0.05);
-      --bg-glow-2: rgba(148, 163, 184, 0.03);
-      --surface: #1b1f27;
-      --surface-2: #242a35;
-      --border: #323a49;
-      --muted: #9ca3af;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 85% 0%, var(--bg-glow-1), transparent 44%),
-        radial-gradient(circle at 10% 15%, var(--bg-glow-2), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 118px;
-      transition: background 0.3s ease, color 0.2s ease;
-    }
-
-    body.compact-mode .quota-card,
-    body.compact-mode .history-card,
-    body.compact-mode .page-card,
-    body.compact-mode .log-box {
-      padding: 13px 15px;
-    }
-
-    body.compact-mode .quotas-list,
-    body.compact-mode .history-results,
-    body.compact-mode .page-card {
-      gap: 10px;
-    }
-
-    body.compact-mode .progress-wrap {
-      margin: 8px 0 12px;
-      height: 10px;
-    }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: stretch;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
-    }
-
-    .brand {
-      flex: 1;
-      min-width: 270px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand h1 {
-      font-size: 1.55rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-greeting {
-      font-size: 0.82rem;
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .discord-box {
-      background: rgba(15, 23, 42, 0.62);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .discord-channels {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .discord-chan-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      box-shadow: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .discord-chan-btn:hover {
-      color: var(--text);
-      border-color: rgba(56, 189, 248, 0.55);
-    }
-
-    .discord-chan-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      color: #e0f2fe;
-      border-color: var(--accent);
-    }
-
-    .brand p.discord-message {
-      color: var(--text);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin-top: 0;
-    }
-
-    .header-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .save-hint {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .cloud-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .header-right-cluster {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 12px;
-    }
-
-    .stats-bar {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      min-width: 142px;
-    }
-
-    .stat-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-    }
-
-    .stat-pill .label {
-      font-size: 0.68rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .stat-pill .value {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .header-cal-box {
-      width: 252px;
-      background: linear-gradient(160deg, rgba(56, 189, 248, 0.09), rgba(15, 23, 42, 0.62));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .header-cal-box.hidden-panel {
-      display: none;
-    }
-
-    .hcal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hcal-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: capitalize;
-      color: var(--text);
-    }
-
-    .hcal-nav {
-      display: flex;
-      gap: 4px;
-    }
-
-    .hcal-nav-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      box-shadow: none;
-    }
-
-    .hcal-nav-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .hcal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-      text-align: center;
-      font-size: 0.6rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .hcal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-    }
-
-    .hcal-day {
-      aspect-ratio: 1 / 1;
-      padding: 0;
-      border-radius: 6px;
-      background: rgba(39, 53, 73, 0.78);
-      color: var(--text);
-      border: 1px solid transparent;
-      font-size: 0.68rem;
-      font-weight: 700;
-      box-shadow: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hcal-day:hover {
-      border-color: rgba(56, 189, 248, 0.5);
-    }
-
-    .hcal-day.muted-day {
-      background: rgba(15, 23, 42, 0.35);
-      color: var(--muted);
-      opacity: 0.5;
-    }
-
-    .hcal-day.today-day {
-      background: var(--accent);
-      color: #082f49;
-    }
-
-    .hcal-day.selected-day {
-      border-color: var(--green);
-      box-shadow: inset 0 0 0 1px var(--green);
-    }
-
-    .hcal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 0.7rem;
-    }
-
-    .hcal-footer .lbl {
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-size: 0.62rem;
-    }
-
-    .hcal-footer-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hcal-footer .val {
-      font-weight: 700;
-      color: #7dd3fc;
-      font-size: 0.74rem;
-    }
-
-    .hcal-link-btn {
-      background: rgba(56, 189, 248, 0.16);
-      color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 0.64rem;
-      font-weight: 700;
-      box-shadow: none;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav-tabs-left {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .rhythm-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .rhythm-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .rhythm-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .toolbar-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      position: relative;
-      transform: translateY(0);
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-      box-shadow: 0 4px 0 var(--accent-dark);
-    }
-
-    .btn-primary:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 var(--accent-dark);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 0 #0b1120;
-    }
-
-    .btn-secondary:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #0b1120;
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .btn-ghost:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .btn-danger-ghost {
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .btn-danger-ghost:hover {
-      color: var(--red);
-      background: rgba(239, 68, 68, 0.12);
-    }
-
-    .fab-add {
-      position: fixed;
-      right: 22px;
-      bottom: 92px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      line-height: 1;
-      background: var(--accent);
-      color: #082f49;
-      box-shadow: 0 5px 0 var(--accent-dark), 0 10px 24px rgba(0, 0, 0, 0.45);
-      z-index: 40;
-    }
-
-    .fab-add:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 var(--accent-dark), 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 20px;
-      display: none;
-    }
-
-    .form-card.open {
-      display: block;
-    }
-
-    .templates-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    .template-chip {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      box-shadow: none;
-    }
-
-    .template-chip:hover {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    input, select, textarea {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    .quotas-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .quota-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      transition: border-color 0.25s ease;
-    }
-
-    .quota-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .quota-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .card-tools {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-
-    .badge.debt {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    .quota-counter {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .progress-wrap {
-      height: 12px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0 14px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      border-radius: 999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
-    }
-
-    .context-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .ctx-chip {
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      box-shadow: none;
-    }
-
-    .ctx-chip.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: #e0f2fe;
-      border-color: var(--accent);
-    }
-
-    .ctx-note-input {
-      flex: 1;
-      min-width: 150px;
-      padding: 5px 9px !important;
-      font-size: 0.78rem !important;
-      border-radius: 8px !important;
-    }
-
-    .quota-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      padding-bottom: 4px;
-    }
-
-    .btn-add {
-      background: var(--green);
-      color: #052e16;
-      padding: 9px 18px;
-      box-shadow: 0 4px 0 var(--green-dark);
-    }
-
-    .btn-add:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 var(--green-dark);
-    }
-
-    .edit-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: none;
-    }
-
-    .edit-box.open {
-      display: block;
-    }
-
-    @keyframes buttonPress {
-      0% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(4px) scale(0.96); }
-      75% { transform: translateY(-1px) scale(1.02); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    .press-anim {
-      animation: buttonPress 0.28s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    @keyframes dangerShake {
-      0%, 100% { transform: translateX(0); }
-      15% { transform: translateX(-8px); }
-      30% { transform: translateX(8px); }
-      45% { transform: translateX(-6px); }
-      60% { transform: translateX(6px); }
-      75% { transform: translateX(-3px); }
-      90% { transform: translateX(3px); }
-    }
-
-    .shake-danger {
-      animation: dangerShake 0.45s ease;
-      border-color: var(--red) !important;
-    }
-
-    .history-section {
-      display: none;
-    }
-
-    .history-section.active {
-      display: grid;
-      gap: 14px;
-    }
-
-    .history-controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .filter-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .chip-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: none;
-    }
-
-    .chip-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border-color: var(--accent);
-    }
-
-    .history-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .history-results {
-      display: grid;
-      gap: 14px;
-    }
-
-    .history-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .history-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .history-items {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-
-    .page-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .page-card h2 {
-      font-size: 1.2rem;
-    }
-
-    .page-card p.desc {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .rank-hero {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .rank-hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .rank-current-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .rank-track-wrap {
-      position: relative;
-      padding: 8px 0 4px;
-    }
-
-    .rank-track-line {
-      height: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .rank-track-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--green));
-      border-radius: 999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .rank-timeline-list {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-      position: relative;
-    }
-
-    .rank-step-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: grid;
-      gap: 8px;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .rank-step-card.unlocked {
-      border-color: rgba(34, 197, 94, 0.45);
-    }
-
-    .rank-step-card.current {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    .rank-step-card.locked {
-      opacity: 0.72;
-    }
-
-    .rank-step-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .rank-step-name {
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .rank-reward-pill {
-      background: rgba(56, 189, 248, 0.14);
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .rank-step-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .rank-step-bar-wrap {
-      height: 8px;
-      background: var(--surface);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .rank-step-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.4s ease;
-    }
-
-    /* Page Profil : cases et champs blancs */
-    .profile-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-    }
-
-    .profile-box {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.14);
-    }
-
-    .profile-box .k {
-      font-size: 0.72rem;
-      color: #475569;
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .profile-box .v {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin-top: 4px;
-      word-break: break-word;
-    }
-
-    .profile-white-panel {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.16);
-    }
-
-    .profile-white-panel label {
-      color: #334155;
-      font-weight: 700;
-    }
-
-    .profile-white-panel input,
-    .profile-white-panel select,
-    .profile-white-panel textarea {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-
-    .profile-white-panel input:focus,
-    .profile-white-panel select:focus,
-    .profile-white-panel textarea:focus {
-      outline: 2px solid var(--accent);
-      border-color: var(--accent);
-    }
-
-    .thoughts-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .thoughts-list {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-    }
-
-    .thought-card {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 13px 15px;
-      display: grid;
-      gap: 8px;
-      box-shadow: 0 3px 10px rgba(2, 6, 23, 0.12);
-    }
-
-    .thought-card.pinned {
-      border-color: #0284c7;
-      background: #f0f9ff;
-    }
-
-    .thought-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .thought-mood-badge {
-      background: #e2e8f0;
-      color: #0f172a;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .thought-pin-badge {
-      background: #dbeafe;
-      color: #0369a1;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-
-    .thought-text {
-      font-size: 0.94rem;
-      line-height: 1.45;
-      color: #0f172a;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .thought-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.76rem;
-      color: #64748b;
-      flex-wrap: wrap;
-    }
-
-    .thought-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .thought-pin-btn {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      border-radius: 8px;
-      box-shadow: none;
-    }
-
-    .thought-delete-btn {
-      background: #f1f5f9;
-      color: #dc2626;
-      border: 1px solid #e2e8f0;
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      border-radius: 8px;
-      box-shadow: none;
-    }
-
-    .thought-delete-btn:hover {
-      background: #fee2e2;
-    }
-
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      flex-wrap: wrap;
-    }
-
-    .setting-row strong {
-      display: block;
-      font-size: 0.95rem;
-    }
-
-    .setting-row span {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .wallpaper-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 10px;
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    .wallpaper-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .wallpaper-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
-      color: #e0f2fe;
-    }
-
-    .wallpaper-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      flex-shrink: 0;
-    }
-
-    .log-box {
-      margin-top: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .log-box.hidden-panel {
-      display: none;
-    }
-
-    .log-box-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .log-box h2 {
-      font-size: 1rem;
-      margin-bottom: 0;
-    }
-
-    .log-list {
-      list-style: none;
-      display: grid;
-      gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .log-list li {
-      padding: 7px 10px;
-      background: var(--bg);
-      border-radius: 8px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      color: var(--muted);
-    }
-
-    .bottom-menu-frame {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      width: min(620px, calc(100% - 20px));
-      background: rgba(30, 41, 59, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 6px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      z-index: 50;
-    }
-
-    .bottom-menu-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 13px;
-      padding: 8px 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      box-shadow: none;
-      min-width: 0;
-    }
-
-    .bottom-menu-btn .menu-sub {
-      font-size: 0.66rem;
-      font-weight: 600;
-      color: #7dd3fc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .bottom-menu-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 88px;
-      transform: translate(-50%, 16px);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--accent);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    @media (max-width: 760px) {
-      .header-right-cluster {
-        width: 100%;
-        flex-direction: column;
-      }
-
-      .stats-bar {
-        flex-direction: row;
-        flex-wrap: wrap;
-        min-width: 0;
-      }
-
-      .stat-pill {
-        flex: 1;
-        min-width: 120px;
-      }
-
-      .header-cal-box {
-        width: 100%;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <title>QuotaGuard</title>
+  <link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020617">
+<style>
+  body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 24px;
+  }
+  h1 {
+    color: #22d3ee;
+  }
+  p {
+    color: #cbd5e1;
+  }
+  #limitForm input,
+#limitForm select {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+#limitForm input:focus,
+#limitForm select:focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 3px rgba(34,211,238,0.22);
+}
+#limitForm input::placeholder {
+  color: #64748b;
+}
+#limitForm option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+#newLimitButton,
+#adminButton {
+  display: none !important;
+}
+#historySection {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top left, rgba(74,222,128,0.34), transparent 42%),
+    radial-gradient(circle at bottom right, rgba(34,211,238,0.24), transparent 45%),
+    linear-gradient(145deg, rgba(6,78,59,0.72), rgba(15,23,42,0.88)) !important;
+  border: 1px solid rgba(74,222,128,0.72) !important;
+  border-radius: 28px !important;
+  padding: 26px !important;
+  box-shadow:
+    0 24px 70px rgba(0,0,0,0.48),
+    0 0 42px rgba(34,197,94,0.24),
+    inset 0 1px 0 rgba(255,255,255,0.16) !important;
+  backdrop-filter: blur(18px);
+}
+
+#historySection h2 {
+  font-size: 34px !important;
+  letter-spacing: 0.4px;
+  background: linear-gradient(90deg, #bbf7d0, #4ade80, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: 0 0 28px rgba(74,222,128,0.22);
+}
+
+#historyInfo {
+  background: linear-gradient(135deg, rgba(34,197,94,0.24), rgba(34,211,238,0.16)) !important;
+  border: 1px solid rgba(134,239,172,0.58) !important;
+  border-radius: 20px !important;
+  padding: 18px 52px 18px 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 36px rgba(0,0,0,0.24);
+}
+
+#historyList {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+#historyList > div {
+  position: relative;
+  background: linear-gradient(145deg, rgba(15,23,42,0.88), rgba(6,78,59,0.58)) !important;
+  border: 1px solid rgba(74,222,128,0.42) !important;
+  border-left: 6px solid #22c55e !important;
+  border-radius: 20px !important;
+  padding: 18px !important;
+  color: #ecfdf5 !important;
+  line-height: 1.55;
+  box-shadow: 0 16px 42px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.10);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+#historyList > div:hover {
+  transform: translateY(-3px);
+  border-color: rgba(134,239,172,0.86) !important;
+  box-shadow: 0 22px 52px rgba(0,0,0,0.42), 0 0 30px rgba(34,197,94,0.26);
+}
+
+#historyList strong {
+  color: #bbf7d0;
+}
+
+#historyList p {
+  color: #d1fae5;
+}
+body {
+  padding-bottom: 150px !important;
+}
+
+#historySection {
+  margin-bottom: 24px;
+}
+{
+box-sizing: border-box;
+}html {
+  scroll-behavior: smooth;
+}body {
+  max-width: 980px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 34px 24px 170px !important;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(34,211,238,0.30), transparent 34%),
+    radial-gradient(circle at 92% 18%, rgba(168,85,247,0.24), transparent 36%),
+    radial-gradient(circle at 50% 100%, rgba(34,197,94,0.18), transparent 42%),
+    linear-gradient(160deg, #020617 0%, #0f172a 48%, #111827 100%) !important;
+  color: #f8fafc !important;
+  font-family: Inter, Arial, sans-serif !important;
+}h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(44px, 8vw, 76px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  background: linear-gradient(90deg, #ffffff, #67e8f9, #22d3ee, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: drop-shadow(0 0 26px rgba(34,211,238,0.28));
+}body > p {
+  max-width: 680px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #cbd5e1 !important;
+}body > section:not(#limitForm):not(#adminPanel) {
+  margin: 24px 0 !important;
+  padding: 26px !important;
+  background: linear-gradient(145deg, rgba(30,41,59,0.82), rgba(15,23,42,0.88)) !important;
+  border: 1px solid rgba(103,232,249,0.34) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+  backdrop-filter: blur(18px);
+  animation: quotaFadeUp 0.55s ease both;
+}h2 {
+  margin-top: 0;
+  font-size: 30px;
+  letter-spacing: -0.4px;
+}#scoreValue {
+  font-size: clamp(42px, 8vw, 68px);
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(90deg, #fef08a, #facc15, #fb923c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(250,204,21,0.30));
+}#rankValue {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(250,204,21,0.14);
+  border: 1px solid rgba(250,204,21,0.45);
+  color: #fde68a;
+  font-weight: bold;
+}#limitsList {
+  display: grid;
+  gap: 16px;
+}#limitsList > div {
+  background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,41,59,0.92)) !important;
+  border: 1px solid rgba(103,232,249,0.36) !important;
+  border-radius: 22px !important;
+  padding: 20px !important;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.10);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}#limitsList > div:hover {
+  transform: translateY(-3px);
+  border-color: rgba(103,232,249,0.82) !important;
+  box-shadow: 0 24px 58px rgba(0,0,0,0.46), 0 0 32px rgba(34,211,238,0.24);
+}button {
+  font-family: inherit;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}button:hover {
+  filter: brightness(1.10);
+  transform: translateY(-1px);
+}button:active {
+  transform: scale(0.97);
+}#floatingNav {
+  background: rgba(2,6,23,0.78) !important;
+  border: 1px solid rgba(103,232,249,0.58) !important;
+  box-shadow: 0 22px 60px rgba(0,0,0,0.62), 0 0 38px rgba(34,211,238,0.28) !important;
+  animation: quotaNavGlow 3s ease-in-out infinite;
+}#floatingNav button:hover {
+  background: rgba(34,211,238,0.14) !important;
+}#limitForm,
+#adminPanel {
+  border-radius: 30px !important;
+  backdrop-filter: blur(20px);
+}::selection {
+  background: rgba(34,211,238,0.42);
+  color: white;
+}::-webkit-scrollbar {
+  width: 12px;
+}::-webkit-scrollbar-track {
+  background: #020617;
+}
+body {
+  width: min(430px, 100%) !important;
+  max-width: 430px !important;
+  margin: 0 auto !important;
+  padding: 24px 16px 165px !important;
+  border-left: 1px solid rgba(103,232,249,0.28);
+  border-right: 1px solid rgba(103,232,249,0.28);
+  box-shadow: 0 0 70px rgba(34,211,238,0.18);
+}
+
+h1 {
+  font-size: 42px !important;
+  letter-spacing: -1px;
+}
+
+body > p {
+  font-size: 16px !important;
+  line-height: 1.55;
+}
+
+body > section:not(#limitForm):not(#adminPanel) {
+  margin: 18px 0 !important;
+  padding: 20px !important;
+  border-radius: 24px !important;
+}
+
+h2 {
+  font-size: 25px !important;
+}
+
+#scoreValue {
+  font-size: 52px !important;
+}
+
+#floatingNav {
+  width: min(398px, calc(100% - 24px)) !important;
+  bottom: 14px !important;
+  border-radius: 26px !important;
+}
+
+#limitForm,
+#adminPanel {
+  width: min(398px, calc(100% - 24px)) !important;
+  max-height: calc(100dvh - 28px) !important;
+  overflow-y: auto !important;
+  border-radius: 28px !important;
+  padding: 24px 20px !important;
+}
+
+#limitForm h2,
+#adminPanel h2 {
+  font-size: 30px !important;
+}
+
+#limitForm label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+#limitForm input,
+#limitForm select {
+  width: 100% !important;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  font-size: 16px !important;
+}
+
+#createLimitButton,
+#closeFormButton {
+  min-height: 54px;
+  padding: 14px 18px !important;
+  border-radius: 16px !important;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+#historySection {
+  padding: 20px !important;
+  border-radius: 24px !important;
+}
+
+#historySection h2 {
+  font-size: 30px !important;
+}
+
+@media (max-width: 480px) {
+  body {
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+}
+#rankPage {
+  left: 50% !important;
+  right: auto !important;
+  width: min(430px, 100%) !important;
+  transform: translateX(-50%);
+  padding: 18px 16px 56px !important;
+  background:
+    radial-gradient(circle at 50% -8%, rgba(250,204,21,0.38), transparent 38%),
+    radial-gradient(circle at 0% 42%, rgba(34,211,238,0.20), transparent 36%),
+    radial-gradient(circle at 100% 78%, rgba(168,85,247,0.22), transparent 38%),
+    linear-gradient(165deg, #020617 0%, #0f172a 52%, #111827 100%) !important;
+  border-left: 1px solid rgba(250,204,21,0.42);
+  border-right: 1px solid rgba(250,204,21,0.42);
+  box-shadow:
+    0 0 0 9999px rgba(2,6,23,0.92),
+    0 0 80px rgba(250,204,21,0.24) !important;
+  scrollbar-width: thin;
+}
+
+#rankPage > div {
+  width: 100% !important;
+}
+
+#rankPage button:first-child {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+}
+
+#rankPage h2 {
+  font-size: 44px !important;
+  letter-spacing: -1px;
+}
+
+#rankPageCurrent {
+  font-size: 46px !important;
+  letter-spacing: -1px;
+  text-shadow: 0 0 30px rgba(250,204,21,0.34);
+}
+
+#rankPageProgress {
+  box-shadow: 0 0 22px rgba(250,204,21,0.55);
+}
+
+#rankPage div[style*="display:grid"] > div {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+#rankPage div[style*="display:grid"] > div:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 24px 54px rgba(0,0,0,0.46), 0 0 30px rgba(250,204,21,0.18);
+}
+
+@media (max-width: 480px) {
+  #rankPage {
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none !important;
+  }
+}
+#floatingNav button:last-child {
+  display: none !important;
+}
+
+#appTitle {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
 </head>
-<body data-wallpaper="ocean">
-  <div class="container">
-    <div id="homePage">
-      <header>
-        <div class="brand">
-          <div class="brand-top-row">
-            <h1>🛡️ QuotaGuard</h1>
-            <span class="brand-greeting" id="headerMemberBadge">👋 Morgan</span>
-          </div>
+<body>
+  <h1 id="appTitle">🛡️ QuotaGuard</h1>
+  <p>Pose tes limites du jour, garde ton rythme et repars à zéro à minuit.</p>
+  <section style="background:#1e293b; border:1px solid #334155; border-radius:20px; padding:20px; margin:20px 0; max-width:520px;">
+  <h2 style="margin-top:0;">⭐ Score</h2>
+  <div id="scoreValue" style="font-size:36px; font-weight:bold; color:#22d3ee;">0 points</div>
+  <div id="rankValue" style="color:#cbd5e1; margin-top:6px;">Rang : Fragile</div>
+</section>
+<section style="background:#1e293b; border-radius:16px; padding:20px; margin-top:24px; max-width:520px;">
+  <h2>Mes limites aujourd’hui</h2>
+  <div id="limitsList"><p>Aucune limite pour le moment.</p></div>
+ <button id="newLimitButton" hidden aria-label="Nouvelle limite" title="Nouvelle limite" style="position:fixed; right:24px; bottom:24px; width:64px; height:64px; border-radius:50%; background:#22d3ee; color:#082f49; border:0; font-size:36px; font-weight:bold; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.35); z-index:10;">+</button>
+</section>
+<section id="historySection" style="background:rgba(34,197,94,0.12); border:1px solid rgba(74,222,128,0.45); border-radius:20px; padding:20px; margin-top:20px; max-width:520px; backdrop-filter:blur(12px); box-shadow:0 18px 40px rgba(0,0,0,0.25);">
+  <h2 style="color:#86efac; margin-top:0;">📜 Historique</h2>
+  <div id="historyInfo" style="position:relative; background:rgba(21,128,61,0.28); border:1px solid rgba(134,239,172,0.55); border-radius:14px; padding:14px 42px 14px 14px; margin-bottom:14px; backdrop-filter:blur(10px);">
+  <button aria-label="Fermer" title="Fermer" onclick="document.getElementById('historyInfo').hidden=true" style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(220,252,231,0.18); color:#dcfce7; font-weight:bold; cursor:pointer;">✕</button>
+  <p style="color:#dcfce7; margin:0;">Tous les jours et toutes les limites créées apparaîtront ici.</p>
+</div>
+  <div id="historyList">
+    <p style="color:#dcfce7;">Aucun historique pour le moment.</p>
+  </div>
+</section>
+<button id="adminButton" hidden aria-label="Panel admin" title="Panel admin" style="position:fixed; left:24px; bottom:24px; width:52px; height:52px; border-radius:50%; background:#1e293b; color:white; border:1px solid #475569; font-size:22px; cursor:pointer; z-index:10;">🔐</button>
 
-          <div class="discord-box" role="region" aria-label="Salons d'infos">
-            <div class="discord-channels" role="tablist" aria-label="Catégories">
-              <button type="button" class="discord-chan-btn active" id="chanWelcomeBtn" role="tab" aria-selected="true" onclick="selectDiscordChannel('welcome')">
-                <span>✨</span>
-                <span>bienvenu</span>
-              </button>
-              <button type="button" class="discord-chan-btn" id="chanRulesBtn" role="tab" aria-selected="false" onclick="selectDiscordChannel('rules')">
-                <span>📜</span>
-                <span>règle</span>
-              </button>
-              <button type="button" class="discord-chan-btn" id="chanCreatorBtn" role="tab" aria-selected="false" onclick="selectDiscordChannel('creator')">
-                <span>🛠️</span>
-                <span>créateur</span>
-              </button>
-            </div>
-            <p class="discord-message" id="headerSubtitle">Salut ! Bienvenue sur QuotaGuard 👋 Pose tes limites du jour, garde le rythme et on repart à zéro à minuit.</p>
-          </div>
-
-          <div class="header-meta-row">
-            <span class="save-hint" id="saveHint">💾 Sauvegarde active — reprise au dernier point</span>
-            <span class="cloud-pill" id="googleUserLabel">☁️ Hors ligne (local uniquement)</span>
-            <button type="button" class="btn-ghost" id="googleSignInBtn">🔐 Connexion Google</button>
-            <button type="button" class="btn-danger-ghost" id="googleSignOutBtn" style="display:none;">Déconnexion</button>
-          </div>
-        </div>
-
-        <div class="header-right-cluster">
-          <div class="stats-bar">
-            <div class="stat-pill">
-              <div class="label">Score</div>
-              <div class="value" id="scoreValue">100</div>
-            </div>
-            <div class="stat-pill">
-              <div class="label">Limites OK</div>
-              <div class="value" id="okQuotasValue">0/0</div>
-            </div>
-          </div>
-
-          <div class="header-cal-box" id="headerCalendarBox" aria-label="Calendrier rapide">
-            <div class="hcal-top">
-              <span class="hcal-title" id="calMonthTitle">Mois</span>
-              <div class="hcal-nav">
-                <button type="button" class="hcal-nav-btn" onclick="changeCalendarMonth(-1)" title="Mois précédent">‹</button>
-                <button type="button" class="hcal-nav-btn" onclick="changeCalendarMonth(0)" title="Aujourd'hui">•</button>
-                <button type="button" class="hcal-nav-btn" onclick="changeCalendarMonth(1)" title="Mois suivant">›</button>
-              </div>
-            </div>
-
-            <div class="hcal-weekdays">
-              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-            </div>
-
-            <div class="hcal-grid" id="fullMonthGrid"></div>
-
-            <div class="hcal-footer">
-              <span class="lbl">Date</span>
-              <div class="hcal-footer-right">
-                <span class="val" id="dateValue">--/--/----</span>
-                <button type="button" class="hcal-link-btn" onclick="jumpToHistoryForSelectedDate()" title="Voir cette date dans l'historique">Voir</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div class="rhythm-banner" aria-label="Rythme sur 7 jours">
-        <strong style="font-size: 0.86rem;">📈 Rythme (7 jours)</strong>
-        <div class="rhythm-pills">
-          <span class="rhythm-pill" id="rhythmCleanDays">0/7 j sans dépassement</span>
-          <span class="rhythm-pill" id="rhythmStreak">🔥 Série : 0 j</span>
-        </div>
-      </div>
-
-      <div class="nav-tabs">
-        <div class="nav-tabs-left">
-          <button class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">📋 Aujourd'hui</button>
-          <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">🗂️ Historique (<span id="historyCount">0</span>)</button>
-        </div>
-        <span style="font-size: 0.82rem; color: var(--muted);" id="todayDateCaption"></span>
-      </div>
-
-      <div id="todayView">
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <button class="btn-ghost" id="exportJsonBtn" onclick="exportBackup()">⬇️ Exporter</button>
-            <button class="btn-ghost" id="importJsonBtn" onclick="triggerImportBackup()">⬆️ Importer</button>
-            <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleImportFile(event)" />
-          </div>
-        </div>
-
-        <section class="form-card" id="createFormCard">
-          <strong>Créer une nouvelle limite quotidienne</strong>
-          <div class="templates-row" role="group" aria-label="Modèles rapides">
-            <span style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">Modèles :</span>
-            <button type="button" class="template-chip" onclick="applyQuotaTemplate('🎮', 'Écrans / Jeux', 2, 'h', 'strict')">🎮 Écrans / Jeux</button>
-            <button type="button" class="template-chip" onclick="applyQuotaTemplate('🍔', 'Snacks / Fast-food', 1, 'fois', 'cool')">🍔 Snacks / Fast-food</button>
-            <button type="button" class="template-chip" onclick="applyQuotaTemplate('💶', 'Dépenses plaisir', 15, '€', 'strict')">💶 Dépenses plaisir</button>
-            <button type="button" class="template-chip" onclick="applyQuotaTemplate('📱', 'Réseaux / Vidéos', 45, 'min', 'cool')">📱 Réseaux / Vidéos</button>
-          </div>
-          <div class="form-grid">
-            <label>
-              Icône
-              <input type="text" id="qIcon" value="🍔" maxlength="4" />
-            </label>
-            <label>
-              Nom (ex. Hamburgers)
-              <input type="text" id="qName" placeholder="Ex. Hamburgers" required />
-            </label>
-            <label>
-              Limite max / jour
-              <input type="number" id="qLimit" value="2" min="1" max="999" />
-            </label>
-            <label>
-              Unité
-              <input type="text" id="qUnit" value="fois" placeholder="fois, min, €..." />
-            </label>
-            <label>
-              Mode
-              <select id="qMode">
-                <option value="cool">Cool (-5 pts au dépassement)</option>
-                <option value="strict">Strict (-15 pts + dette lendemain)</option>
-              </select>
-            </label>
-          </div>
-          <div style="margin-top: 14px; display: flex; gap: 10px;">
-            <button class="btn-primary" id="saveQuotaBtn">Ajouter la limite</button>
-            <button class="btn-secondary" id="cancelFormBtn">Annuler</button>
-          </div>
-        </section>
-
-        <main class="quotas-list" id="quotasContainer"></main>
-      </div>
-
-      <section class="history-section" id="historyView">
-        <div class="history-controls">
-          <div class="search-row">
-            <input
-              type="search"
-              id="historySearchInput"
-              class="search-input"
-              placeholder="🔍 Rechercher une limite, une date (ex. Hamburgers, 14/12/2026, décembre)..."
-              oninput="updateHistoryFilters(this.value)"
-            />
-            <button class="btn-danger-ghost" id="clearHistoryFiltersBtn" onclick="clearHistoryFilters()">Effacer filtres</button>
-            <button class="btn-danger-ghost" id="clearHistoryAllBtn" onclick="clearHistoryArchive()">Vider archive</button>
-          </div>
-          <div class="filter-chips">
-            <button class="chip-btn active" id="filterAllBtn" onclick="setHistoryFilter('all')">Tous les jours</button>
-            <button class="chip-btn" id="filterExceededBtn" onclick="setHistoryFilter('exceeded')">Avec dépassement</button>
-            <button class="chip-btn" id="filterCleanBtn" onclick="setHistoryFilter('clean')">Sans dépassement</button>
-          </div>
-          <div class="history-meta">
-            <span id="historyResultSummary">0 journée affichée</span>
-          </div>
-        </div>
-        <div class="history-results" id="historyResultsContainer"></div>
-      </section>
-
-      <section class="log-box" id="journalBox">
-        <div class="log-box-top">
-          <h2>Journal récent</h2>
-          <button type="button" class="btn-danger-ghost" onclick="clearLogs()">Vider le journal</button>
-        </div>
-        <ul class="log-list" id="logList"></ul>
-      </section>
+<section id="adminPanel" hidden style="position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); width:min(560px, calc(100% - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:linear-gradient(145deg, rgba(15,23,42,0.98), rgba(30,27,75,0.98)); border:1px solid rgba(251,191,36,0.75); border-radius:28px; padding:26px; z-index:30; box-shadow:0 0 0 9999px rgba(2,6,23,0.78), 0 24px 80px rgba(0,0,0,0.65), 0 0 42px rgba(245,158,11,0.28); backdrop-filter:blur(16px);">
+  <div style="display:flex; align-items:center; gap:14px;">
+    <div style="width:56px; height:56px; border-radius:18px; background:linear-gradient(135deg,#f59e0b,#facc15); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 10px 28px rgba(245,158,11,0.38);">🔐</div>
+    <div>
+      <div style="color:#fde68a; font-size:12px; font-weight:bold; letter-spacing:2px;">ACCÈS PRIVÉ</div>
+      <h2 style="margin:2px 0 0; color:white; font-size:30px;">Panel admin</h2>
     </div>
-
-    <section class="page-card" id="rankPage" style="display: none;">
-      <h2>🏆 Rang & Ligne du temps</h2>
-      <p class="desc">Découvre tous les rangs disponibles, leur titre déblocable, ta progression sur la ligne du temps et ce qu'il te faut pour passer au palier suivant.</p>
-
-      <div class="rank-hero">
-        <div class="rank-hero-top">
-          <div class="rank-current-title" id="rankPageCurrentTitle">🥈 Rang Argent</div>
-          <span class="badge" id="rankPageScoreBadge">Score : 100 pts</span>
-        </div>
-        <div class="rank-step-sub" id="rankPageNextHint">Plus que 10 pts pour atteindre le rang Or (110 pts).</div>
-        <div class="rank-track-wrap">
-          <div class="rank-track-line">
-            <div class="rank-track-fill" id="rankGlobalProgressFill"></div>
-          </div>
-        </div>
-      </div>
-
-      <ul class="rank-timeline-list" id="rankTimelineList"></ul>
-
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <button class="btn-secondary" onclick="switchBottomPage('home')">Retour à l'accueil</button>
-      </div>
-    </section>
-
-    <section class="page-card" id="profilePage" style="display: none;">
-      <h2>👤 Profil</h2>
-      <p class="desc">Renseigne ton nom / pseudo, ta date de naissance, ton statut et publie tes pensées du moment.</p>
-
-      <div class="profile-summary-grid">
-        <div class="profile-box">
-          <div class="k">Nom / Pseudo</div>
-          <div class="v" id="profileDisplayName">Morgan</div>
-        </div>
-        <div class="profile-box">
-          <div class="k">Date de naissance</div>
-          <div class="v" id="profileBirthDisplay">Non renseignée</div>
-        </div>
-        <div class="profile-box">
-          <div class="k">Statut</div>
-          <div class="v" id="profileStatusDisplay">En pleine forme</div>
-        </div>
-        <div class="profile-box">
-          <div class="k">Rang & Score</div>
-          <div class="v" id="profileRankScoreValue">Argent · 100 pts</div>
-        </div>
-      </div>
-
-      <div class="profile-white-panel">
-        <strong style="font-size: 1rem; color: #0f172a;">Informations du profil</strong>
-        <div class="form-grid" style="margin-top: 2px;">
-          <label>
-            Nom / Pseudo
-            <input type="text" id="profileNameInput" placeholder="Ex. Morgan" maxlength="30" />
-          </label>
-          <label>
-            Date de naissance
-            <input type="date" id="profileBirthInput" />
-          </label>
-          <label>
-            Statut
-            <input type="text" id="profileStatusInput" placeholder="Ex. Concentré sur mes objectifs" maxlength="80" />
-          </label>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn-primary" onclick="saveProfile()">Enregistrer le profil</button>
-          <button class="btn-secondary" onclick="switchBottomPage('home')">Retour à l'accueil</button>
-        </div>
-      </div>
-
-      <div class="profile-white-panel">
-        <strong style="font-size: 1rem; color: #0f172a;">💭 Publier une pensée</strong>
-        <div class="form-grid" style="margin-top: 0;">
-          <label>
-            Humeur associée
-            <select id="thoughtMoodSelect">
-              <option value="😊 Positif">😊 Positif</option>
-              <option value="🎯 Concentré">🎯 Concentré</option>
-              <option value="😌 Apaisé">😌 Apaisé</option>
-              <option value="⚡ Motivé">⚡ Motivé</option>
-              <option value="🌧️ Mitigé">🌧️ Mitigé</option>
-            </select>
-          </label>
-        </div>
-        <label>
-          Écris ce qui te passe par la tête
-          <textarea id="thoughtInput" rows="3" maxlength="280" placeholder="Ex. Belle journée, j'ai bien respecté mes limites aujourd'hui..."></textarea>
-        </label>
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="font-size: 0.78rem; color: #64748b;" id="thoughtCountLabel">0 pensée publiée</span>
-          <button class="btn-primary" onclick="publishThought()">Publier la pensée</button>
-        </div>
-
-        <div class="thoughts-toolbar">
-          <input
-            type="search"
-            id="thoughtSearchInput"
-            placeholder="🔍 Rechercher dans tes pensées..."
-            oninput="updateThoughtSearch(this.value)"
-            style="flex: 1; min-width: 190px; padding: 7px 10px; font-size: 0.84rem;"
-          />
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button type="button" class="chip-btn active" id="thoughtFilterAllBtn" onclick="setThoughtFilter('all')">Toutes</button>
-            <button type="button" class="chip-btn" id="thoughtFilterPinnedBtn" onclick="setThoughtFilter('pinned')">Épinglées</button>
-          </div>
-        </div>
-
-        <ul class="thoughts-list" id="thoughtsList"></ul>
-      </div>
-    </section>
-
-    <section class="page-card" id="settingsPage" style="display: none;">
-      <h2>⚙️ Paramètres</h2>
-      <p class="desc">Ajuste le comportement de l'application, le fond d'écran, le confort d'affichage et la gestion de tes données locales.</p>
-
-      <div class="setting-row" style="flex-direction: column; align-items: flex-start;">
-        <div>
-          <strong>Fond d'écran</strong>
-          <span>Choisis une ambiance douce pour les yeux et lisible pour tes limites quotidiennes.</span>
-        </div>
-        <div class="wallpaper-grid" role="group" aria-label="Choix du fond d'écran">
-          <button type="button" class="wallpaper-btn active" id="wp-ocean" onclick="setWallpaper('ocean')">
-            <span class="wallpaper-swatch" style="background: linear-gradient(135deg, #0f172a, #38bdf8);"></span>
-            <span>Nuit océan</span>
-          </button>
-          <button type="button" class="wallpaper-btn" id="wp-forest" onclick="setWallpaper('forest')">
-            <span class="wallpaper-swatch" style="background: linear-gradient(135deg, #0b1915, #34d399);"></span>
-            <span>Forêt apaisée</span>
-          </button>
-          <button type="button" class="wallpaper-btn" id="wp-sunset" onclick="setWallpaper('sunset')">
-            <span class="wallpaper-swatch" style="background: linear-gradient(135deg, #171216, #f59e0b);"></span>
-            <span>Crépuscule doux</span>
-          </button>
-          <button type="button" class="wallpaper-btn" id="wp-violet" onclick="setWallpaper('violet')">
-            <span class="wallpaper-swatch" style="background: linear-gradient(135deg, #111024, #a78bfa);"></span>
-            <span>Brume violette</span>
-          </button>
-          <button type="button" class="wallpaper-btn" id="wp-slate" onclick="setWallpaper('slate')">
-            <span class="wallpaper-swatch" style="background: linear-gradient(135deg, #111318, #475569);"></span>
-            <span>Ardoise mate</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Confirmation avant chaque +1</strong>
-          <span>Demande une confirmation avant d'incrémenter une limite (recommandé pour éviter les clics accidentels).</span>
-        </div>
-        <button class="btn-ghost" id="toggleConfirmBtn" onclick="toggleConfirmSetting()">Activée</button>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Mini-calendrier dans l'en-tête</strong>
-          <span>Affiche ou masque la boîte calendrier tout à droite de l'en-tête.</span>
-        </div>
-        <button class="btn-ghost" id="toggleCalendarBtn" onclick="toggleCalendarSetting()">Visible</button>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Journal récent sur l'accueil</strong>
-          <span>Affiche ou masque le bloc « Journal récent » en bas de l'accueil.</span>
-        </div>
-        <button class="btn-ghost" id="toggleJournalBtn" onclick="toggleJournalSetting()">Visible</button>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Affichage compact</strong>
-          <span>Resserre légèrement les marges et cartes pour voir plus d'éléments à l'écran.</span>
-        </div>
-        <button class="btn-ghost" id="toggleCompactBtn" onclick="toggleCompactSetting()">Désactivé</button>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Sauvegarde & réinitialisation</strong>
-          <span>Exporte tes données en JSON ou efface la sauvegarde locale pour repartir de zéro.</span>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn-ghost" onclick="exportBackup()">⬇️ Exporter</button>
-          <button class="btn-danger-ghost" onclick="resetAllLocalData()">Réinitialiser tout</button>
-        </div>
-      </div>
-    </section>
+    <button onclick="document.getElementById('adminPanel').hidden=true" aria-label="Fermer" style="margin-left:auto; width:42px; height:42px; border-radius:50%; border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.72); color:white; font-size:20px; cursor:pointer;">✕</button>
   </div>
 
-  <button class="fab-add" id="toggleFormBtn" aria-label="Nouvelle limite" title="Nouvelle limite">+</button>
+  <p style="color:#cbd5e1; line-height:1.55; margin:18px 0 20px;">Outils de test locaux. À remplacer par un vrai compte admin sécurisé avant la publication.</p>
 
-  <nav class="bottom-menu-frame" aria-label="Menu principal">
-    <button type="button" class="bottom-menu-btn active" id="menuHomeBtn" onclick="switchBottomPage('home')">
-      <span>🏠 Accueil</span>
-      <span class="menu-sub">Limites</span>
+  <div style="display:grid; gap:12px;">
+    <button onclick="adminResetScore()" style="text-align:left; padding:16px 18px; border:1px solid rgba(34,211,238,0.65); border-radius:18px; background:linear-gradient(135deg,rgba(8,145,178,0.95),rgba(34,211,238,0.95)); color:#ecfeff; cursor:pointer; box-shadow:0 12px 30px rgba(34,211,238,0.22);">
+      <strong style="display:block; font-size:17px;">⭐ Remettre le score à 0</strong>
+      <span style="display:block; margin-top:4px; opacity:0.85;">Repartir avec un score propre pour tester.</span>
     </button>
-    <button type="button" class="bottom-menu-btn" id="menuRankBtn" onclick="switchBottomPage('rank')">
-      <span>🏆 Rang</span>
-      <span class="menu-sub" id="bottomRankValue">Argent</span>
+
+    <button onclick="adminAddPoints()" style="text-align:left; padding:16px 18px; border:1px solid rgba(74,222,128,0.65); border-radius:18px; background:linear-gradient(135deg,rgba(22,163,74,0.95),rgba(34,197,94,0.95)); color:#f0fdf4; cursor:pointer; box-shadow:0 12px 30px rgba(34,197,94,0.22);">
+      <strong style="display:block; font-size:17px;">➕ Ajouter +10 points</strong>
+      <span style="display:block; margin-top:4px; opacity:0.88;">Tester les rangs plus rapidement.</span>
     </button>
-    <button type="button" class="bottom-menu-btn" id="menuProfileBtn" onclick="switchBottomPage('profile')">
-      <span>👤 Profil</span>
-      <span class="menu-sub">Compte</span>
+
+    <button onclick="adminResetCounters()" style="text-align:left; padding:16px 18px; border:1px solid rgba(148,163,184,0.55); border-radius:18px; background:linear-gradient(135deg,rgba(51,65,85,0.98),rgba(71,85,105,0.98)); color:white; cursor:pointer;">
+      <strong style="display:block; font-size:17px;">↺ Remettre les compteurs à 0</strong>
+      <span style="display:block; margin-top:4px; opacity:0.82;">Garder les limites, effacer seulement l’avancement du jour.</span>
     </button>
-    <button type="button" class="bottom-menu-btn" id="menuSettingsBtn" onclick="switchBottomPage('settings')">
-      <span>⚙️ Paramètres</span>
-      <span class="menu-sub">Réglages</span>
+
+    <button onclick="adminSimulateMidnight()" style="text-align:left; padding:16px 18px; border:1px solid rgba(251,191,36,0.75); border-radius:18px; background:linear-gradient(135deg,rgba(217,119,6,0.98),rgba(245,158,11,0.98)); color:#fffbeb; cursor:pointer; box-shadow:0 12px 30px rgba(245,158,11,0.25);">
+      <strong style="display:block; font-size:17px;">🌙 Simuler minuit</strong>
+      <span style="display:block; margin-top:4px; opacity:0.9;">Archiver la journée, donner les bonus et repartir à zéro.</span>
     </button>
-  </nav>
-
-  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
-
-  <script>
-    const STORAGE_KEY = "quotaguard_v1";
-    const APP_BUILD_TAG = "2026-12-14-v11";
-    const WALLPAPER_LABELS = {
-      ocean: "Nuit océan",
-      forest: "Forêt apaisée",
-      sunset: "Crépuscule doux",
-      violet: "Brume violette",
-      slate: "Ardoise mate"
-    };
-
-    const CONTEXT_TAGS = [
-      { id: "tranquille", label: "😌 tranquille" },
-      { id: "tentation", label: "⚡ tentation" },
-      { id: "court", label: "⏱️ session courte" }
-    ];
-
-    const RANK_TIMELINE = [
-      {
-        id: "fragile",
-        name: "Fragile",
-        icon: "🪫",
-        rewardTitle: "Titre : Observateur",
-        minScore: 0,
-        maxScore: 29,
-        color: "#ef4444",
-        desc: "Point de départ ou zone de vigilance : chaque journée respectée te fait remonter."
-      },
-      {
-        id: "bronze",
-        name: "Bronze",
-        icon: "🥉",
-        rewardTitle: "Titre : Gardien des bases",
-        minScore: 30,
-        maxScore: 69,
-        color: "#d97706",
-        desc: "Premières bases solides : tu reprends la main sur tes limites quotidiennes."
-      },
-      {
-        id: "argent",
-        name: "Argent",
-        icon: "🥈",
-        rewardTitle: "Titre : Maître du rythme",
-        minScore: 70,
-        maxScore: 109,
-        color: "#38bdf8",
-        desc: "Rythme régulier et maîtrisé : tu gardes le cap sur la durée."
-      },
-      {
-        id: "or",
-        name: "Or",
-        icon: "🥇",
-        rewardTitle: "Titre : Esprit d'acier",
-        minScore: 110,
-        maxScore: 149,
-        color: "#f59e0b",
-        desc: "Grande constance : tes habitudes et tes limites sont bien alignées."
-      },
-      {
-        id: "diamant",
-        name: "Diamant",
-        icon: "💎",
-        rewardTitle: "Titre : Légende QuotaGuard",
-        minScore: 150,
-        maxScore: null,
-        color: "#22c55e",
-        desc: "Sommet du classement : maîtrise exemplaire de tes quotas jour après jour."
-      }
-    ];
-
-    function getTodayKey(date = new Date()) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseDateKey(dateKey) {
-      if (!dateKey) return new Date();
-      const [y, m, d] = dateKey.split("-").map(Number);
-      return new Date(y, (m || 1) - 1, d || 1);
-    }
-
-    function formatDateShort(dateKey) {
-      if (!dateKey) return "--/--/----";
-      const dt = parseDateKey(dateKey);
-      return dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
-    }
-
-    function formatDateLong(dateKey) {
-      if (!dateKey) return "Date inconnue";
-      const dt = parseDateKey(dateKey);
-      const formatted = dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-    }
-
-    function formatBirthDateWithAge(birthStr) {
-      if (!birthStr) return "Non renseignée";
-      const parts = birthStr.split("-").map(Number);
-      if (parts.length !== 3 || !parts[0]) return "Non renseignée";
-      const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
-      if (Number.isNaN(dt.getTime())) return "Non renseignée";
-      const formatted = dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const now = new Date();
-      let age = now.getFullYear() - dt.getFullYear();
-      const mDiff = now.getMonth() - dt.getMonth();
-      if (mDiff < 0 || (mDiff === 0 && now.getDate() < dt.getDate())) {
-        age -= 1;
-      }
-      return age >= 0 ? `${formatted} (${age} ans)` : formatted;
-    }
-
-    const defaultState = {
-      score: 100,
-      day: 1,
-      activeDateKey: getTodayKey(),
-      selectedDateKey: getTodayKey(),
-      viewYear: new Date().getFullYear(),
-      viewMonth: new Date().getMonth(),
-      activePage: "home",
-      activeTab: "today",
-      discordChannel: "welcome",
-      historyQuery: "",
-      historyFilter: "all",
-      thoughtQuery: "",
-      thoughtFilter: "all",
-      formOpen: false,
-      editingId: null,
-      lastUpdated: null,
-      profile: {
-        name: "Morgan",
-        birthDate: "",
-        status: "En pleine forme"
-      },
-      thoughts: [],
-      settings: {
-        confirmAdd: true,
-        showCalendar: true,
-        showJournal: true,
-        compactMode: false,
-        wallpaper: "ocean"
-      },
-      quotas: [
-        { id: "q1", icon: "🍔", name: "Hamburgers", baseLimit: 2, debt: 0, count: 0, unit: "fois", mode: "cool", contextTag: "tranquille", contextNote: "" },
-        { id: "q2", icon: "🎮", name: "Jeux vidéo", baseLimit: 1, debt: 0, count: 0, unit: "session", mode: "strict", contextTag: "court", contextNote: "" }
-      ],
-      history: [],
-      logs: [`${formatDateShort(getTodayKey())} — Bienvenue sur QuotaGuard ! Ajoute tes limites et suis ta journée.`]
-    };
-
-    let state = loadState();
-    let toastTimer = null;
-
-    function showToast(message) {
-      const toastEl = document.getElementById("toastBox");
-      if (!toastEl) return;
-      toastEl.textContent = message;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove("show");
-      }, 2400);
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        const today = new Date();
-        const mergedSettings = {
-          ...structuredClone(defaultState.settings),
-          ...(parsed.settings && typeof parsed.settings === "object" ? parsed.settings : {})
-        };
-        if (!Object.prototype.hasOwnProperty.call(WALLPAPER_LABELS, mergedSettings.wallpaper)) {
-          mergedSettings.wallpaper = "ocean";
-        }
-        const rawProfile = parsed.profile && typeof parsed.profile === "object" ? parsed.profile : {};
-        const rawQuotas = Array.isArray(parsed.quotas) ? parsed.quotas : structuredClone(defaultState.quotas);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          activeDateKey: parsed.activeDateKey || getTodayKey(),
-          selectedDateKey: parsed.selectedDateKey || parsed.activeDateKey || getTodayKey(),
-          viewYear: Number.isInteger(parsed.viewYear) ? parsed.viewYear : today.getFullYear(),
-          viewMonth: Number.isInteger(parsed.viewMonth) ? parsed.viewMonth : today.getMonth(),
-          activePage: ["home", "rank", "profile", "settings"].includes(parsed.activePage) ? parsed.activePage : "home",
-          discordChannel: ["welcome", "rules", "creator"].includes(parsed.discordChannel) ? parsed.discordChannel : "welcome",
-          historyQuery: typeof parsed.historyQuery === "string" ? parsed.historyQuery : "",
-          historyFilter: ["all", "exceeded", "clean"].includes(parsed.historyFilter) ? parsed.historyFilter : "all",
-          thoughtQuery: typeof parsed.thoughtQuery === "string" ? parsed.thoughtQuery : "",
-          thoughtFilter: ["all", "pinned"].includes(parsed.thoughtFilter) ? parsed.thoughtFilter : "all",
-          editingId: typeof parsed.editingId === "string" ? parsed.editingId : null,
-          profile: {
-            name: typeof rawProfile.name === "string" ? rawProfile.name : defaultState.profile.name,
-            birthDate: typeof rawProfile.birthDate === "string" ? rawProfile.birthDate : "",
-            status: typeof rawProfile.status === "string"
-              ? rawProfile.status
-              : (typeof rawProfile.bio === "string" ? rawProfile.bio : defaultState.profile.status)
-          },
-          thoughts: Array.isArray(parsed.thoughts) ? parsed.thoughts : [],
-          settings: mergedSettings,
-          quotas: rawQuotas.map((q) => ({
-            ...q,
-            contextTag: typeof q.contextTag === "string" ? q.contextTag : "",
-            contextNote: typeof q.contextNote === "string" ? q.contextNote : ""
-          })),
-          history: Array.isArray(parsed.history) ? parsed.history : [],
-          logs: Array.isArray(parsed.logs) ? parsed.logs : structuredClone(defaultState.logs)
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function formatTimeLabel(isoStr) {
-      if (!isoStr) return "💾 Sauvegarde active — reprise au dernier point";
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return "💾 Sauvegarde active — reprise au dernier point";
-      const time = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      return `💾 Reprise au dernier point (maj à ${time})`;
-    }
-
-    function saveState() {
-      state.lastUpdated = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      document.getElementById("saveHint").textContent = formatTimeLabel(state.lastUpdated);
-      if (typeof window.onQuotaGuardStateSaved === "function") {
-        window.onQuotaGuardStateSaved();
-      }
-    }
-
-    function addLog(text, dateKey = state.activeDateKey) {
-      state.logs.unshift(`${formatDateShort(dateKey)} — ${text}`);
-      state.logs = state.logs.slice(0, 40);
-    }
-
-    function clearLogs() {
-      if (!window.confirm("Vider le journal récent ?")) return;
-      state.logs = [`${formatDateShort(state.activeDateKey)} — Journal réinitialisé.`];
-      saveState();
-      updateHeaderAndLogs();
-      showToast("Journal vidé");
-    }
-
-    function getEffectiveLimit(q) {
-      return Math.max(0, q.baseLimit - q.debt);
-    }
-
-    function getRankObj(score) {
-      let current = RANK_TIMELINE[0];
-      for (const r of RANK_TIMELINE) {
-        if (score >= r.minScore) {
-          current = r;
-        }
-      }
-      return current;
-    }
-
-    function getRank(score) {
-      return getRankObj(score).name;
-    }
-
-    function renderRhythm7Days() {
-      const cleanEl = document.getElementById("rhythmCleanDays");
-      const streakEl = document.getElementById("rhythmStreak");
-      if (!cleanEl || !streakEl) return;
-
-      const last7 = state.history.slice(0, 7);
-      const cleanCount = last7.filter((entry) => !entry.items.some((it) => it.exceeded)).length;
-      const totalSampled = last7.length;
-
-      let streak = 0;
-      const todayAllOk = state.quotas.every((q) => q.count <= getEffectiveLimit(q));
-      if (todayAllOk && state.quotas.length > 0) {
-        streak += 1;
-      }
-      for (const entry of state.history) {
-        const dayOk = !entry.items.some((it) => it.exceeded);
-        if (dayOk) {
-          streak += 1;
-        } else {
-          break;
-        }
-      }
-
-      cleanEl.textContent = totalSampled > 0
-        ? `${cleanCount}/${totalSampled} j sans dépassement`
-        : "0/7 j sans dépassement";
-      streakEl.textContent = `🔥 Série : ${streak} j`;
-    }
-
-    function renderRankPage() {
-      const score = Number(state.score) || 0;
-      const currentRank = getRankObj(score);
-      const currentIndex = RANK_TIMELINE.findIndex((r) => r.id === currentRank.id);
-      const nextRank = currentIndex >= 0 && currentIndex < RANK_TIMELINE.length - 1
-        ? RANK_TIMELINE[currentIndex + 1]
-        : null;
-
-      document.getElementById("rankPageCurrentTitle").textContent = `${currentRank.icon} Rang ${currentRank.name}`;
-      document.getElementById("rankPageScoreBadge").textContent = `Score : ${score} pts`;
-
-      const hintEl = document.getElementById("rankPageNextHint");
-      if (nextRank) {
-        const remaining = Math.max(0, nextRank.minScore - score);
-        hintEl.textContent = `Plus que ${remaining} pt${remaining > 1 ? "s" : ""} pour atteindre le rang ${nextRank.name} (${nextRank.minScore} pts).`;
-      } else {
-        hintEl.textContent = `Rang maximum atteint (${currentRank.name} — ${currentRank.minScore}+ pts) !`;
-      }
-
-      const maxScale = 180;
-      const globalPct = Math.max(0, Math.min(100, (score / maxScale) * 100));
-      document.getElementById("rankGlobalProgressFill").style.width = `${globalPct}%`;
-
-      const listEl = document.getElementById("rankTimelineList");
-      listEl.innerHTML = RANK_TIMELINE.map((r, idx) => {
-        const isCurrent = r.id === currentRank.id;
-        const isUnlocked = score >= r.minScore;
-        const statusClass = isCurrent ? "current" : (isUnlocked ? "unlocked" : "locked");
-
-        let statusBadge = "Verrouillé";
-        if (isCurrent) statusBadge = "Rang actuel";
-        else if (isUnlocked) statusBadge = "Débloqué";
-
-        const nextMin = idx < RANK_TIMELINE.length - 1 ? RANK_TIMELINE[idx + 1].minScore : r.minScore + 50;
-        let stepPct = 0;
-        if (!isUnlocked) {
-          const prevMin = idx > 0 ? RANK_TIMELINE[idx - 1].minScore : 0;
-          const span = Math.max(1, r.minScore - prevMin);
-          stepPct = Math.max(0, Math.min(100, ((score - prevMin) / span) * 100));
-        } else if (isCurrent && nextRank) {
-          const span = Math.max(1, nextMin - r.minScore);
-          stepPct = Math.max(8, Math.min(100, ((score - r.minScore) / span) * 100));
-        } else {
-          stepPct = 100;
-        }
-
-        const thresholdText = r.maxScore !== null
-          ? `${r.minScore} à ${r.maxScore} pts`
-          : `${r.minScore}+ pts`;
-
-        return `
-          <li class="rank-step-card ${statusClass}">
-            <div class="rank-step-top">
-              <div class="rank-step-name">
-                <span>${r.icon}</span>
-                <span>${escapeHtml(r.name)}</span>
-                <span class="badge">${thresholdText}</span>
-                <span class="rank-reward-pill">${isUnlocked ? "🏅 " : "🔒 "}${escapeHtml(r.rewardTitle)}</span>
-              </div>
-              <span class="badge">${statusBadge}</span>
-            </div>
-            <div class="rank-step-sub">${escapeHtml(r.desc)}</div>
-            <div class="rank-step-bar-wrap">
-              <div class="rank-step-bar-fill" style="width: ${stepPct}%; background: ${r.color};"></div>
-            </div>
-          </li>
-        `;
-      }).join("");
-    }
-
-    function updateThoughtSearch(val) {
-      state.thoughtQuery = val;
-      saveState();
-      renderThoughts();
-    }
-
-    function setThoughtFilter(mode) {
-      state.thoughtFilter = mode === "pinned" ? "pinned" : "all";
-      saveState();
-      renderThoughts();
-    }
-
-    function togglePinThought(id) {
-      const target = state.thoughts.find((t) => t.id === id);
-      if (!target) return;
-      target.pinned = !target.pinned;
-      saveState();
-      renderThoughts();
-      showToast(target.pinned ? "Pensée épinglée" : "Pensée désépinglée");
-    }
-
-    function renderThoughts() {
-      const listEl = document.getElementById("thoughtsList");
-      const countEl = document.getElementById("thoughtCountLabel");
-      if (!listEl || !countEl) return;
-
-      const allThoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
-      countEl.textContent = `${allThoughts.length} pensée${allThoughts.length > 1 ? "s" : ""} publiée${allThoughts.length > 1 ? "s" : ""}`;
-
-      const searchInput = document.getElementById("thoughtSearchInput");
-      if (searchInput && searchInput.value !== state.thoughtQuery) {
-        searchInput.value = state.thoughtQuery;
-      }
-
-      document.getElementById("thoughtFilterAllBtn").classList.toggle("active", state.thoughtFilter !== "pinned");
-      document.getElementById("thoughtFilterPinnedBtn").classList.toggle("active", state.thoughtFilter === "pinned");
-
-      const qText = (state.thoughtQuery || "").trim().toLowerCase();
-      const filtered = allThoughts
-        .filter((t) => {
-          if (state.thoughtFilter === "pinned" && !t.pinned) return false;
-          if (!qText) return true;
-          return String(t.text || "").toLowerCase().includes(qText) ||
-                 String(t.mood || "").toLowerCase().includes(qText);
-        })
-        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<li class="thought-card"><span class="thought-text" style="color: #64748b;">Aucune pensée à afficher pour ce filtre.</span></li>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((item) => `
-        <li class="thought-card ${item.pinned ? "pinned" : ""}">
-          <div class="thought-top-row">
-            <span class="thought-mood-badge">${escapeHtml(item.mood || "😊 Positif")}</span>
-            ${item.pinned ? `<span class="thought-pin-badge">📌 Épinglée</span>` : ""}
-          </div>
-          <div class="thought-text">${escapeHtml(item.text)}</div>
-          <div class="thought-meta">
-            <span>🕒 ${escapeHtml(item.createdAtLabel || "")}</span>
-            <div class="thought-actions">
-              <button type="button" class="thought-pin-btn" onclick="togglePinThought('${escapeHtml(item.id)}')">${item.pinned ? "Désépingler" : "📌 Épingler"}</button>
-              <button type="button" class="thought-delete-btn" onclick="deleteThought('${escapeHtml(item.id)}')">Supprimer</button>
-            </div>
-          </div>
-        </li>
-      `).join("");
-    }
-
-    function publishThought() {
-      const inputEl = document.getElementById("thoughtInput");
-      const moodEl = document.getElementById("thoughtMoodSelect");
-      if (!inputEl) return;
-      const text = inputEl.value.trim();
-      if (!text) {
-        inputEl.focus();
-        showToast("Écris une pensée avant de publier");
-        return;
-      }
-
-      const now = new Date();
-      const timeLabel = `${formatDateShort(getTodayKey(now))} à ${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
-      const mood = moodEl ? moodEl.value : "😊 Positif";
-
-      state.thoughts.unshift({
-        id: "t_" + Date.now(),
-        text,
-        mood,
-        pinned: false,
-        createdAtLabel: timeLabel
-      });
-      state.thoughts = state.thoughts.slice(0, 50);
-      inputEl.value = "";
-      addLog(`Nouvelle pensée (${mood}) : "${text.slice(0, 42)}${text.length > 42 ? "…" : ""}".`);
-      saveState();
-      renderThoughts();
-      updateHeaderAndLogs();
-      showToast("Pensée publiée");
-    }
-
-    function deleteThought(id) {
-      state.thoughts = state.thoughts.filter((t) => t.id !== id);
-      saveState();
-      renderThoughts();
-      showToast("Pensée supprimée");
-    }
-
-    function setQuotaContextTag(id, tagId) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q) return;
-      q.contextTag = q.contextTag === tagId ? "" : tagId;
-      saveState();
-      renderQuotas();
-    }
-
-    function setQuotaContextNote(id, noteVal) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q) return;
-      q.contextNote = noteVal;
-      saveState();
-    }
-
-    function applyQuotaTemplate(icon, name, limit, unit, mode) {
-      document.getElementById("qIcon").value = icon;
-      document.getElementById("qName").value = name;
-      document.getElementById("qLimit").value = limit;
-      document.getElementById("qUnit").value = unit;
-      document.getElementById("qMode").value = mode;
-      document.getElementById("qName").focus();
-      showToast(`Modèle "${name}" chargé`);
-    }
-
-    function triggerAnim(element, className) {
-      if (!element) return;
-      element.classList.remove(className);
-      void element.offsetWidth;
-      element.classList.add(className);
-    }
-
-    function applyWallpaper() {
-      const wp = Object.prototype.hasOwnProperty.call(WALLPAPER_LABELS, state.settings.wallpaper)
-        ? state.settings.wallpaper
-        : "ocean";
-      document.body.setAttribute("data-wallpaper", wp);
-      document.body.classList.toggle("compact-mode", Boolean(state.settings.compactMode));
-      Object.keys(WALLPAPER_LABELS).forEach((key) => {
-        const btn = document.getElementById(`wp-${key}`);
-        if (btn) btn.classList.toggle("active", key === wp);
-      });
-    }
-
-    function setWallpaper(wpKey) {
-      if (!Object.prototype.hasOwnProperty.call(WALLPAPER_LABELS, wpKey)) return;
-      state.settings.wallpaper = wpKey;
-      applyWallpaper();
-      saveState();
-      showToast(`Fond d'écran : ${WALLPAPER_LABELS[wpKey]}`);
-    }
-
-    function selectDiscordChannel(channelKey) {
-      state.discordChannel = ["welcome", "rules", "creator"].includes(channelKey) ? channelKey : "welcome";
-      saveState();
-      renderDiscordChannelBox();
-    }
-
-    function renderDiscordChannelBox() {
-      const chan = state.discordChannel || "welcome";
-      const welcomeBtn = document.getElementById("chanWelcomeBtn");
-      const rulesBtn = document.getElementById("chanRulesBtn");
-      const creatorBtn = document.getElementById("chanCreatorBtn");
-      const subtitleEl = document.getElementById("headerSubtitle");
-
-      if (welcomeBtn) {
-        const isActive = chan === "welcome";
-        welcomeBtn.classList.toggle("active", isActive);
-        welcomeBtn.setAttribute("aria-selected", String(isActive));
-      }
-      if (rulesBtn) {
-        const isActive = chan === "rules";
-        rulesBtn.classList.toggle("active", isActive);
-        rulesBtn.setAttribute("aria-selected", String(isActive));
-      }
-      if (creatorBtn) {
-        const isActive = chan === "creator";
-        creatorBtn.classList.toggle("active", isActive);
-        creatorBtn.setAttribute("aria-selected", String(isActive));
-      }
-
-      if (!subtitleEl) return;
-
-      if (chan === "rules") {
-        subtitleEl.textContent = "📜 Règle : pose tes limites, clique sur +1 quand tu en profites. Mode Cool = -5 pts au dépassement ; mode Strict = -15 pts et dette le lendemain. Remise à zéro à minuit.";
-      } else if (chan === "creator") {
-        subtitleEl.textContent = "🛠️ Créateur : imaginé par Fauchex pour garder le cap facilement sans prise de tête.";
-      } else {
-        subtitleEl.textContent = "Salut ! Bienvenue sur QuotaGuard 👋 Pose tes limites du jour, garde le rythme et on repart à zéro à minuit.";
-      }
-    }
-
-    function switchBottomPage(pageName) {
-      state.activePage = ["home", "rank", "profile", "settings"].includes(pageName) ? pageName : "home";
-      if (state.activePage !== "home") {
-        state.formOpen = false;
-      }
-      saveState();
-      renderBottomPages();
-      renderFabVisibility();
-    }
-
-    function renderFabVisibility() {
-      const fab = document.getElementById("toggleFormBtn");
-      if (!fab) return;
-      const isHomeToday = state.activePage === "home" && state.activeTab !== "history";
-      fab.style.display = isHomeToday ? "flex" : "none";
-    }
-
-    function renderBottomPages() {
-      const page = state.activePage || "home";
-      document.getElementById("homePage").style.display = page === "home" ? "block" : "none";
-      document.getElementById("rankPage").style.display = page === "rank" ? "grid" : "none";
-      document.getElementById("profilePage").style.display = page === "profile" ? "grid" : "none";
-      document.getElementById("settingsPage").style.display = page === "settings" ? "grid" : "none";
-
-      document.getElementById("menuHomeBtn").classList.toggle("active", page === "home");
-      document.getElementById("menuRankBtn").classList.toggle("active", page === "rank");
-      document.getElementById("menuProfileBtn").classList.toggle("active", page === "profile");
-      document.getElementById("menuSettingsBtn").classList.toggle("active", page === "settings");
-
-      const currentRankName = getRank(state.score);
-      document.getElementById("bottomRankValue").textContent = currentRankName;
-
-      const memberName = state.profile.name || "Membre";
-      const memberStatus = state.profile.status || "En pleine forme";
-      document.getElementById("headerMemberBadge").textContent = `👋 ${memberName}`;
-
-      renderDiscordChannelBox();
-      applyWallpaper();
-      renderRankPage();
-      renderThoughts();
-      renderRhythm7Days();
-
-      const calBox = document.getElementById("headerCalendarBox");
-      if (calBox) {
-        calBox.classList.toggle("hidden-panel", !state.settings.showCalendar);
-      }
-
-      const journalBox = document.getElementById("journalBox");
-      if (journalBox) {
-        journalBox.classList.toggle("hidden-panel", state.settings.showJournal === false);
-      }
-
-      document.getElementById("toggleConfirmBtn").textContent = state.settings.confirmAdd ? "Activée" : "Désactivée";
-      document.getElementById("toggleCalendarBtn").textContent = state.settings.showCalendar ? "Visible" : "Masqué";
-      document.getElementById("toggleJournalBtn").textContent = state.settings.showJournal === false ? "Masqué" : "Visible";
-      document.getElementById("toggleCompactBtn").textContent = state.settings.compactMode ? "Activé" : "Désactivé";
-
-      document.getElementById("profileDisplayName").textContent = memberName;
-      document.getElementById("profileBirthDisplay").textContent = formatBirthDateWithAge(state.profile.birthDate);
-      document.getElementById("profileStatusDisplay").textContent = memberStatus;
-      document.getElementById("profileRankScoreValue").textContent = `${currentRankName} · ${state.score} pts`;
-
-      const nameInput = document.getElementById("profileNameInput");
-      const birthInput = document.getElementById("profileBirthInput");
-      const statusInput = document.getElementById("profileStatusInput");
-      if (nameInput && document.activeElement !== nameInput) {
-        nameInput.value = state.profile.name || "";
-      }
-      if (birthInput && document.activeElement !== birthInput) {
-        birthInput.value = state.profile.birthDate || "";
-      }
-      if (statusInput && document.activeElement !== statusInput) {
-        statusInput.value = state.profile.status || "";
-      }
-    }
-
-    function saveProfile() {
-      const nameVal = (document.getElementById("profileNameInput")?.value || "").trim();
-      const birthVal = (document.getElementById("profileBirthInput")?.value || "").trim();
-      const statusVal = (document.getElementById("profileStatusInput")?.value || "").trim();
-      state.profile.name = nameVal || "Membre";
-      state.profile.birthDate = birthVal;
-      state.profile.status = statusVal || "En pleine forme";
-      addLog(`Profil mis à jour : ${state.profile.name} (${state.profile.status}).`);
-      saveState();
-      renderBottomPages();
-      updateHeaderAndLogs();
-      showToast("Profil enregistré");
-    }
-
-    function toggleConfirmSetting() {
-      state.settings.confirmAdd = !state.settings.confirmAdd;
-      saveState();
-      renderBottomPages();
-      showToast(state.settings.confirmAdd ? "Confirmation +1 activée" : "Confirmation +1 désactivée");
-    }
-
-    function toggleCalendarSetting() {
-      state.settings.showCalendar = !state.settings.showCalendar;
-      saveState();
-      renderBottomPages();
-      showToast(state.settings.showCalendar ? "Calendrier affiché" : "Calendrier masqué");
-    }
-
-    function toggleJournalSetting() {
-      state.settings.showJournal = state.settings.showJournal === false ? true : false;
-      saveState();
-      renderBottomPages();
-      showToast(state.settings.showJournal ? "Journal affiché" : "Journal masqué");
-    }
-
-    function toggleCompactSetting() {
-      state.settings.compactMode = !state.settings.compactMode;
-      saveState();
-      renderBottomPages();
-      showToast(state.settings.compactMode ? "Mode compact activé" : "Mode compact désactivé");
-    }
-
-    function resetAllLocalData() {
-      if (!window.confirm("Effacer toutes les données locales et réinitialiser QuotaGuard ?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
-      saveState();
-      renderAll();
-      showToast("Données réinitialisées");
-    }
-
-    function changeCalendarMonth(delta) {
-      if (delta === 0) {
-        const now = new Date();
-        state.viewYear = now.getFullYear();
-        state.viewMonth = now.getMonth();
-        state.selectedDateKey = getTodayKey(now);
-      } else {
-        const moved = new Date(state.viewYear, state.viewMonth + delta, 1);
-        state.viewYear = moved.getFullYear();
-        state.viewMonth = moved.getMonth();
-      }
-      saveState();
-      renderMonthCalendar();
-    }
-
-    function selectCalendarDay(dateKey) {
-      state.selectedDateKey = dateKey;
-      saveState();
-      renderMonthCalendar();
-      showToast(`Date sélectionnée : ${formatDateShort(dateKey)}`);
-    }
-
-    function jumpToHistoryForSelectedDate() {
-      const targetDate = state.selectedDateKey || state.activeDateKey;
-      state.activePage = "home";
-      state.activeTab = "history";
-      state.historyQuery = formatDateShort(targetDate);
-      saveState();
-      renderAll();
-      showToast(`Historique filtré sur ${formatDateShort(targetDate)}`);
-    }
-
-    function renderMonthCalendar() {
-      const grid = document.getElementById("fullMonthGrid");
-      const titleEl = document.getElementById("calMonthTitle");
-      if (!grid || !titleEl) return;
-
-      const year = state.viewYear;
-      const month = state.viewMonth;
-      const firstOfMonth = new Date(year, month, 1);
-      titleEl.textContent = firstOfMonth.toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
-
-      const startWeekday = (firstOfMonth.getDay() + 6) % 7;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const prevMonthDays = new Date(year, month, 0).getDate();
-      const todayKey = getTodayKey();
-      const selectedKey = state.selectedDateKey || state.activeDateKey;
-
-      const cells = [];
-
-      for (let i = startWeekday - 1; i >= 0; i--) {
-        const dayNum = prevMonthDays - i;
-        const dt = new Date(year, month - 1, dayNum);
-        const key = getTodayKey(dt);
-        cells.push(`<button type="button" class="hcal-day muted-day" onclick="selectCalendarDay('${key}')">${dayNum}</button>`);
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = new Date(year, month, d);
-        const key = getTodayKey(dt);
-        const isToday = key === todayKey;
-        const isSelected = key === selectedKey;
-        cells.push(`
-          <button type="button" class="hcal-day ${isToday ? "today-day" : ""} ${isSelected ? "selected-day" : ""}" onclick="selectCalendarDay('${key}')">
-            <span>${d}</span>
-          </button>
-        `);
-      }
-
-      let nextDay = 1;
-      while (cells.length < 42) {
-        const dt = new Date(year, month + 1, nextDay++);
-        const key = getTodayKey(dt);
-        cells.push(`<button type="button" class="hcal-day muted-day" onclick="selectCalendarDay('${key}')">${dt.getDate()}</button>`);
-      }
-
-      grid.innerHTML = cells.join("");
-      document.getElementById("dateValue").textContent = formatDateShort(selectedKey);
-    }
-
-    function closeCurrentDayAndStartNext(nextDateKey) {
-      let bonus = 0;
-      const finishedDateKey = state.activeDateKey;
-
-      const snapshotItems = state.quotas.map((q) => {
-        const limit = getEffectiveLimit(q);
-        const exceeded = q.count > limit;
-
-        if (!exceeded) {
-          bonus += 5;
-          if (q.debt > 0) {
-            q.debt = Math.max(0, q.debt - 1);
-          }
-        } else if (q.mode === "strict") {
-          const overflow = q.count - limit;
-          q.debt += overflow;
-        }
-
-        const item = {
-          icon: q.icon,
-          name: q.name,
-          count: q.count,
-          limit,
-          unit: q.unit,
-          exceeded
-        };
-
-        q.count = 0;
-        return item;
-      });
-
-      state.score += bonus;
-
-      state.history.unshift({
-        dateKey: finishedDateKey,
-        scoreAfter: state.score,
-        rankAfter: getRank(state.score),
-        bonusEarned: bonus,
-        items: snapshotItems
-      });
-      state.history = state.history.slice(0, 60);
-
-      state.day += 1;
-      state.activeDateKey = nextDateKey;
-      addLog(`Minuit passé (${formatDateShort(finishedDateKey)}) — compteurs remis à 0, +${bonus} pts.`, nextDateKey);
-    }
-
-    function syncWithMidnight() {
-      const realTodayKey = getTodayKey();
-      if (state.activeDateKey !== realTodayKey) {
-        closeCurrentDayAndStartNext(realTodayKey);
-        saveState();
-        renderAll();
-      }
-    }
-
-    function addOneQuota(id, btnEl) {
-      syncWithMidnight();
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q) return;
-
-      const limit = getEffectiveLimit(q);
-      const nextCount = q.count + 1;
-      const willExceed = nextCount > limit;
-
-      if (state.settings.confirmAdd) {
-        const message = willExceed
-          ? `Es-tu sûr de vouloir ajouter +1 sur "${q.name}" ? Tu vas passer à ${nextCount}/${limit} ${q.unit} et dépasser la limite !`
-          : `Es-tu sûr de vouloir ajouter +1 sur "${q.name}" ? (${nextCount}/${limit} ${q.unit})`;
-
-        if (!window.confirm(message)) {
-          return;
-        }
-      }
-
-      q.count = nextCount;
-      const ctxInfo = [q.contextTag, q.contextNote].filter(Boolean).join(" · ");
-
-      if (willExceed) {
-        const penalty = q.mode === "strict" ? 15 : 5;
-        state.score -= penalty;
-        addLog(`Dépassement sur ${q.name} (${nextCount}/${limit}) : -${penalty} pts${ctxInfo ? ` [${ctxInfo}]` : ""}.`);
-        showToast(`Dépassement sur ${q.name} (-${penalty} pts)`);
-      } else {
-        addLog(`${q.icon} ${q.name} : ${nextCount}/${limit} ${q.unit}${ctxInfo ? ` [${ctxInfo}]` : ""}.`);
-        showToast(`${q.icon} ${q.name} : ${nextCount}/${limit}`);
-      }
-
-      saveState();
-      updateHeaderAndLogs();
-      renderRankPage();
-      renderRhythm7Days();
-      updateCard(q);
-
-      if (btnEl) triggerAnim(btnEl, "press-anim");
-      if (willExceed) {
-        const cardEl = document.getElementById(`card-${q.id}`);
-        triggerAnim(cardEl, "shake-danger");
-      }
-    }
-
-    function undoOneQuota(id) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q || q.count <= 0) return;
-
-      const limit = getEffectiveLimit(q);
-      const wasOver = q.count > limit;
-      if (wasOver) {
-        const refund = q.mode === "strict" ? 15 : 5;
-        state.score += refund;
-      }
-      q.count -= 1;
-      addLog(`Dernier +1 annulé sur ${q.icon} ${q.name} (${q.count}/${limit}).`);
-      saveState();
-      updateHeaderAndLogs();
-      renderRankPage();
-      renderRhythm7Days();
-      updateCard(q);
-      showToast(`-1 sur ${q.name}`);
-    }
-
-    function toggleEditQuota(id) {
-      state.editingId = state.editingId === id ? null : id;
-      saveState();
-      renderQuotas();
-    }
-
-    function saveEditedQuota(id) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q) return;
-
-      const nameEl = document.getElementById(`edit-name-${id}`);
-      const iconEl = document.getElementById(`edit-icon-${id}`);
-      const limitEl = document.getElementById(`edit-limit-${id}`);
-      const unitEl = document.getElementById(`edit-unit-${id}`);
-      const modeEl = document.getElementById(`edit-mode-${id}`);
-
-      const nextName = (nameEl?.value || "").trim();
-      if (!nextName) {
-        nameEl?.focus();
-        return;
-      }
-
-      q.name = nextName;
-      q.icon = (iconEl?.value || "").trim() || "🎯";
-      q.baseLimit = Math.max(1, parseInt(limitEl?.value, 10) || 1);
-      q.unit = (unitEl?.value || "").trim() || "fois";
-      q.mode = modeEl?.value === "strict" ? "strict" : "cool";
-      state.editingId = null;
-
-      addLog(`Limite mise à jour : ${q.icon} ${q.name} (${q.baseLimit} ${q.unit}/j).`);
-      saveState();
-      renderAll();
-      showToast("Limite mise à jour");
-    }
-
-    function clearQuotaDebt(id) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q || q.debt <= 0) return;
-
-      q.debt = 0;
-      addLog(`Dette effacée manuellement sur ${q.icon} ${q.name}.`);
-      saveState();
-      renderAll();
-      showToast(`Dette effacée sur ${q.name}`);
-    }
-
-    function deleteQuota(id) {
-      const q = state.quotas.find((item) => item.id === id);
-      if (!q) return;
-      if (!window.confirm(`Supprimer la limite "${q.name}" ?`)) return;
-
-      state.quotas = state.quotas.filter((item) => item.id !== id);
-      if (state.editingId === id) state.editingId = null;
-      addLog(`Limite supprimée : ${q.icon} ${q.name}.`);
-      saveState();
-      renderAll();
-      showToast("Limite supprimée");
-    }
-
-    function switchTab(tabName) {
-      state.activeTab = tabName === "history" ? "history" : "today";
-      saveState();
-      renderTabs();
-      renderFabVisibility();
-    }
-
-    function renderTabs() {
-      const isHistory = state.activeTab === "history";
-      document.getElementById("tabTodayBtn").classList.toggle("active", !isHistory);
-      document.getElementById("tabHistoryBtn").classList.toggle("active", isHistory);
-      document.getElementById("todayView").style.display = isHistory ? "none" : "block";
-      document.getElementById("historyView").classList.toggle("active", isHistory);
-      document.getElementById("todayDateCaption").textContent = formatDateLong(state.activeDateKey);
-    }
-
-    function updateHistoryFilters(query) {
-      state.historyQuery = query;
-      saveState();
-      renderHistory();
-    }
-
-    function setHistoryFilter(filterMode) {
-      state.historyFilter = filterMode;
-      saveState();
-      renderHistory();
-    }
-
-    function clearHistoryFilters() {
-      state.historyQuery = "";
-      state.historyFilter = "all";
-      document.getElementById("historySearchInput").value = "";
-      saveState();
-      renderHistory();
-      showToast("Filtres réinitialisés");
-    }
-
-    function clearHistoryArchive() {
-      if (state.history.length === 0) return;
-      if (!window.confirm("Supprimer toutes les journées archivées de l'historique ?")) return;
-      state.history = [];
-      addLog("Archive de l'historique vidée.");
-      saveState();
-      renderHistory();
-      renderRhythm7Days();
-      showToast("Historique vidé");
-    }
-
-    function renderHistory() {
-      const resultsContainer = document.getElementById("historyResultsContainer");
-      const summaryEl = document.getElementById("historyResultSummary");
-      document.getElementById("historyCount").textContent = state.history.length;
-
-      const searchInput = document.getElementById("historySearchInput");
-      if (searchInput && searchInput.value !== state.historyQuery) {
-        searchInput.value = state.historyQuery;
-      }
-
-      document.getElementById("filterAllBtn").classList.toggle("active", state.historyFilter === "all");
-      document.getElementById("filterExceededBtn").classList.toggle("active", state.historyFilter === "exceeded");
-      document.getElementById("filterCleanBtn").classList.toggle("active", state.historyFilter === "clean");
-
-      if (state.history.length === 0) {
-        summaryEl.textContent = "0 journée archivée";
-        resultsContainer.innerHTML = `<div class="empty-state">Aucune journée archivée pour l'instant. Les journées passées apparaîtront ici avec leur date automatiquement après minuit.</div>`;
-        return;
-      }
-
-      const qText = state.historyQuery.trim().toLowerCase();
-
-      const filtered = state.history.filter((entry) => {
-        const hasExceeded = entry.items.some((it) => it.exceeded);
-
-        if (state.historyFilter === "exceeded" && !hasExceeded) return false;
-        if (state.historyFilter === "clean" && hasExceeded) return false;
-
-        if (!qText) return true;
-
-        const shortDate = formatDateShort(entry.dateKey).toLowerCase();
-        const longDate = formatDateLong(entry.dateKey).toLowerCase();
-        const itemsMatch = entry.items.some((it) =>
-          String(it.name || "").toLowerCase().includes(qText) ||
-          String(it.unit || "").toLowerCase().includes(qText)
-        );
-
-        return shortDate.includes(qText) || longDate.includes(qText) || itemsMatch;
-      });
-
-      summaryEl.textContent = `${filtered.length} journée${filtered.length > 1 ? "s" : ""} affichée${filtered.length > 1 ? "s" : ""} sur ${state.history.length}`;
-
-      if (filtered.length === 0) {
-        resultsContainer.innerHTML = `<div class="empty-state">Aucune journée ne correspond à ta recherche ou à ce filtre.</div>`;
-        return;
-      }
-
-      resultsContainer.innerHTML = filtered.map((entry) => {
-        const rows = entry.items.length === 0
-          ? `<li class="history-item"><span style="color: var(--muted);">Aucune limite enregistrée ce jour-là.</span></li>`
-          : entry.items.map((it) => {
-              const color = it.exceeded ? "var(--red)" : "var(--green)";
-              const label = it.exceeded ? "Dépassée" : "Respectée";
-              return `
-                <li class="history-item">
-                  <span>${it.icon} <strong>${escapeHtml(it.name)}</strong></span>
-                  <span style="color: ${color}; font-weight: 700;">${it.count} / ${it.limit} ${escapeHtml(it.unit)} (${label})</span>
-                </li>
-              `;
-            }).join("");
-
-        return `
-          <article class="history-card">
-            <div class="history-header">
-              <div>
-                <strong>📅 ${escapeHtml(formatDateLong(entry.dateKey))}</strong>
-              </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                <span class="badge">+${entry.bonusEarned} pts</span>
-                <span class="badge">Score : ${entry.scoreAfter} (${escapeHtml(entry.rankAfter)})</span>
-              </div>
-            </div>
-            <ul class="history-items">${rows}</ul>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function updateHeaderAndLogs() {
-      const okCount = state.quotas.filter((q) => q.count <= getEffectiveLimit(q)).length;
-      document.getElementById("scoreValue").textContent = state.score;
-      document.getElementById("bottomRankValue").textContent = getRank(state.score);
-      document.getElementById("okQuotasValue").textContent = `${okCount}/${state.quotas.length}`;
-      document.getElementById("saveHint").textContent = formatTimeLabel(state.lastUpdated);
-      renderMonthCalendar();
-
-      const logList = document.getElementById("logList");
-      logList.innerHTML = state.logs.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("");
-    }
-
-    function updateCard(q) {
-      const cardEl = document.getElementById(`card-${q.id}`);
-      if (!cardEl) return;
-
-      const limit = getEffectiveLimit(q);
-      const pct = limit === 0 ? (q.count > 0 ? 100 : 0) : Math.min(100, (q.count / limit) * 100);
-      const isOver = q.count > limit;
-      const isAtLimit = q.count === limit && limit > 0;
-
-      let barColor = "var(--green)";
-      let statusText = "Sous la limite — OK";
-      if (isOver) {
-        barColor = "var(--red)";
-        statusText = "Limite dépassée !";
-      } else if (isAtLimit) {
-        barColor = "var(--amber)";
-        statusText = "Plafond atteint";
-      }
-
-      cardEl.querySelector(".count-text").textContent = `${q.count} / ${limit} ${q.unit}`;
-      const statusEl = cardEl.querySelector(".status-text");
-      statusEl.textContent = statusText;
-      statusEl.style.color = barColor;
-
-      const barEl = cardEl.querySelector(".progress-bar");
-      barEl.style.width = `${pct}%`;
-      barEl.style.backgroundColor = barColor;
-    }
-
-    function renderQuotas() {
-      const container = document.getElementById("quotasContainer");
-      if (state.quotas.length === 0) {
-        container.innerHTML = `<div class="empty-state">Aucune limite active. Clique sur le bouton <strong>+</strong> en bas à droite pour commencer.</div>`;
-        return;
-      }
-
-      container.innerHTML = state.quotas.map((q) => {
-        const isEditing = state.editingId === q.id;
-        const ctxButtons = CONTEXT_TAGS.map((tag) => {
-          const isActive = q.contextTag === tag.id;
-          return `<button type="button" class="ctx-chip ${isActive ? "active" : ""}" onclick="setQuotaContextTag('${q.id}', '${tag.id}')">${tag.label}</button>`;
-        }).join("");
-
-        return `
-          <article class="quota-card" id="card-${q.id}">
-            <div class="quota-top">
-              <div class="quota-title">
-                <span>${q.icon} ${escapeHtml(q.name)}</span>
-                <span class="badge">${q.mode === "strict" ? "Strict" : "Cool"}</span>
-                ${q.debt > 0 ? `<span class="badge debt">Dette : -${q.debt}</span>` : ""}
-              </div>
-              <div class="card-tools">
-                <button class="btn-ghost" onclick="toggleEditQuota('${q.id}')">${isEditing ? "Fermer" : "Modifier"}</button>
-                <button class="btn-danger-ghost" onclick="deleteQuota('${q.id}')">Supprimer</button>
-              </div>
-            </div>
-
-            <div class="quota-counter">
-              <span class="count-text"></span>
-              <span class="status-text" style="font-size: 0.85rem;"></span>
-            </div>
-
-            <div class="progress-wrap">
-              <div class="progress-bar"></div>
-            </div>
-
-            <div class="context-strip" aria-label="Contexte rapide">
-              ${ctxButtons}
-              <input
-                type="text"
-                class="ctx-note-input"
-                value="${escapeHtml(q.contextNote || "")}"
-                placeholder="Note rapide (optionnel)..."
-                maxlength="60"
-                oninput="setQuotaContextNote('${q.id}', this.value)"
-              />
-            </div>
-
-            <div class="quota-actions">
-              <button class="btn-add" onclick="addOneQuota('${q.id}', this)">+1</button>
-              ${q.count > 0 ? `<button class="btn-ghost" onclick="undoOneQuota('${q.id}')">Annuler dernier +1</button>` : ""}
-              ${q.debt > 0 ? `<button class="btn-ghost" onclick="clearQuotaDebt('${q.id}')">Effacer dette (-${q.debt})</button>` : ""}
-            </div>
-
-            <div class="edit-box ${isEditing ? "open" : ""}" id="edit-box-${q.id}">
-              <div class="form-grid">
-                <label>
-                  Icône
-                  <input type="text" id="edit-icon-${q.id}" value="${escapeHtml(q.icon)}" maxlength="4" />
-                </label>
-                <label>
-                  Nom
-                  <input type="text" id="edit-name-${q.id}" value="${escapeHtml(q.name)}" />
-                </label>
-                <label>
-                  Limite de base / jour
-                  <input type="number" id="edit-limit-${q.id}" value="${q.baseLimit}" min="1" max="999" />
-                </label>
-                <label>
-                  Unité
-                  <input type="text" id="edit-unit-${q.id}" value="${escapeHtml(q.unit)}" />
-                </label>
-                <label>
-                  Mode
-                  <select id="edit-mode-${q.id}">
-                    <option value="cool" ${q.mode === "cool" ? "selected" : ""}>Cool (-5 pts)</option>
-                    <option value="strict" ${q.mode === "strict" ? "selected" : ""}>Strict (-15 pts + dette)</option>
-                  </select>
-                </label>
-              </div>
-              <div style="margin-top: 12px; display: flex; gap: 8px;">
-                <button class="btn-primary" onclick="saveEditedQuota('${q.id}')">Enregistrer</button>
-                <button class="btn-secondary" onclick="toggleEditQuota('${q.id}')">Annuler</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      requestAnimationFrame(() => {
-        state.quotas.forEach(updateCard);
-      });
-    }
-
-    function renderAll() {
-      updateHeaderAndLogs();
-      renderBottomPages();
-      renderTabs();
-      renderHistory();
-      renderFabVisibility();
-
-      const formCard = document.getElementById("createFormCard");
-      formCard.classList.toggle("open", Boolean(state.formOpen));
-
-      renderQuotas();
-    }
-
-    function exportBackup() {
-      const payload = JSON.stringify({ build: APP_BUILD_TAG, ...state }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `quotaguard-sauvegarde-${state.activeDateKey}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-      showToast("Sauvegarde JSON exportée");
-    }
-
-    function triggerImportBackup() {
-      document.getElementById("importFileInput").click();
-    }
-
-    function handleImportFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(String(reader.result || "{}"));
-          if (!imported || !Array.isArray(imported.quotas)) {
-            showToast("Fichier de sauvegarde invalide");
-            return;
-          }
-          const mergedSettings = {
-            ...structuredClone(defaultState.settings),
-            ...(imported.settings && typeof imported.settings === "object" ? imported.settings : {})
-          };
-          if (!Object.prototype.hasOwnProperty.call(WALLPAPER_LABELS, mergedSettings.wallpaper)) {
-            mergedSettings.wallpaper = "ocean";
-          }
-          const rawProfile = imported.profile && typeof imported.profile === "object" ? imported.profile : {};
-          state = {
-            ...structuredClone(defaultState),
-            ...imported,
-            activeDateKey: imported.activeDateKey || getTodayKey(),
-            selectedDateKey: imported.selectedDateKey || imported.activeDateKey || getTodayKey(),
-            profile: {
-              name: typeof rawProfile.name === "string" ? rawProfile.name : defaultState.profile.name,
-              birthDate: typeof rawProfile.birthDate === "string" ? rawProfile.birthDate : "",
-              status: typeof rawProfile.status === "string"
-                ? rawProfile.status
-                : (typeof rawProfile.bio === "string" ? rawProfile.bio : defaultState.profile.status)
-            },
-            thoughts: Array.isArray(imported.thoughts) ? imported.thoughts : [],
-            settings: mergedSettings,
-            quotas: imported.quotas.map((q) => ({
-              ...q,
-              contextTag: typeof q.contextTag === "string" ? q.contextTag : "",
-              contextNote: typeof q.contextNote === "string" ? q.contextNote : ""
-            })),
-            history: Array.isArray(imported.history) ? imported.history : [],
-            logs: Array.isArray(imported.logs) ? imported.logs : []
-          };
-          addLog(`Sauvegarde importée depuis ${file.name}.`);
-          saveState();
-          renderAll();
-          showToast("Sauvegarde restaurée");
-        } catch {
-          showToast("Impossible de lire ce fichier JSON");
-        } finally {
-          event.target.value = "";
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    const formCard = document.getElementById("createFormCard");
-    const fabBtn = document.getElementById("toggleFormBtn");
-
-    fabBtn.addEventListener("click", () => {
-      triggerAnim(fabBtn, "press-anim");
-      state.formOpen = !state.formOpen;
-      formCard.classList.toggle("open", state.formOpen);
-      saveState();
-      if (state.formOpen) {
-        formCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        document.getElementById("qName").focus();
-      }
-    });
-
-    document.getElementById("cancelFormBtn").addEventListener("click", () => {
-      state.formOpen = false;
-      formCard.classList.remove("open");
-      saveState();
-    });
-
-    document.getElementById("saveQuotaBtn").addEventListener("click", () => {
-      const nameInput = document.getElementById("qName");
-      const name = nameInput.value.trim();
-      if (!name) {
-        nameInput.focus();
-        return;
-      }
-
-      const icon = document.getElementById("qIcon").value.trim() || "🎯";
-      const baseLimit = Math.max(1, parseInt(document.getElementById("qLimit").value, 10) || 1);
-      const unit = document.getElementById("qUnit").value.trim() || "fois";
-      const mode = document.getElementById("qMode").value;
-
-      state.quotas.push({
-        id: "q_" + Date.now(),
-        icon,
-        name,
-        baseLimit,
-        debt: 0,
-        count: 0,
-        unit,
-        mode,
-        contextTag: "",
-        contextNote: ""
-      });
-
-      nameInput.value = "";
-      state.formOpen = false;
-      formCard.classList.remove("open");
-      addLog(`Nouvelle limite ajoutée : ${icon} ${name} (${baseLimit} ${unit}/j).`);
-      saveState();
-      renderAll();
-      showToast("Nouvelle limite ajoutée");
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register(`./sw.js?v=${APP_BUILD_TAG}`).catch(() => {});
-      });
-    }
-
-    syncWithMidnight();
-    setInterval(syncWithMidnight, 30000);
-    renderAll();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // Remplace ces valeurs par celles de ta console Firebase (Paramètres du projet)
-    const firebaseConfig = {
-      apiKey: "TA_CLE_API",
-      authDomain: "TON_PROJET.firebaseapp.com",
-      projectId: "TON_PROJET",
-      storageBucket: "TON_PROJET.firebasestorage.app",
-      messagingSenderId: "TON_SENDER_ID",
-      appId: "TON_APP_ID"
-    };
-
-    const hasPlaceholderConfig = Object.values(firebaseConfig).some((v) => String(v).startsWith("TA_") || String(v).startsWith("TON_"));
-
-    let currentUser = null;
-    let cloudSyncTimer = null;
-    const userLabel = document.getElementById("googleUserLabel");
-    const signInBtn = document.getElementById("googleSignInBtn");
-    const signOutBtn = document.getElementById("googleSignOutBtn");
-
-    if (hasPlaceholderConfig) {
-      if (userLabel) userLabel.textContent = "☁️ Clés Firebase à renseigner (mode local)";
-    } else {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-
-      async function pushStateToCloud(user) {
-        if (!user || typeof state === "undefined") return;
-        try {
-          await setDoc(
-            doc(db, "quotaguard_users", user.uid),
-            {
-              updatedAt: new Date().toISOString(),
-              email: user.email || "",
-              data: state
-            },
-            { merge: true }
-          );
-          if (userLabel) {
-            userLabel.textContent = `☁️ Synchronisé (${user.displayName || user.email})`;
-          }
-        } catch {
-          if (typeof showToast === "function") {
-            showToast("Erreur de synchro cloud");
-          }
-        }
-      }
-
-      window.onQuotaGuardStateSaved = function () {
-        if (currentUser) {
-          clearTimeout(cloudSyncTimer);
-          cloudSyncTimer = setTimeout(() => pushStateToCloud(currentUser), 400);
-        }
-      };
-
-      signInBtn?.addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, provider);
-        } catch {
-          if (typeof showToast === "function") {
-            showToast("Connexion Google annulée ou refusée");
-          }
-        }
-      });
-
-      signOutBtn?.addEventListener("click", async () => {
-        await signOut(auth);
-        if (typeof showToast === "function") {
-          showToast("Déconnecté du compte Google");
-        }
-      });
-
-      onAuthStateChanged(auth, async (user) => {
-        currentUser = user;
-        if (!user) {
-          if (userLabel) userLabel.textContent = "☁️ Hors ligne (local uniquement)";
-          if (signInBtn) signInBtn.style.display = "inline-flex";
-          if (signOutBtn) signOutBtn.style.display = "none";
-          return;
-        }
-
-        if (signInBtn) signInBtn.style.display = "none";
-        if (signOutBtn) signOutBtn.style.display = "inline-flex";
-        if (userLabel) userLabel.textContent = `☁️ Chargement (${user.displayName || user.email})...`;
-
-        try {
-          const snap = await getDoc(doc(db, "quotaguard_users", user.uid));
-          if (snap.exists() && snap.data()?.data) {
-            const cloudData = snap.data().data;
-            state = {
-              ...structuredClone(defaultState),
-              ...cloudData,
-              profile: {
-                ...structuredClone(defaultState.profile),
-                ...(cloudData.profile || {}),
-                name: cloudData.profile?.name || user.displayName || defaultState.profile.name
-              },
-              settings: {
-                ...structuredClone(defaultState.settings),
-                ...(cloudData.settings || {})
-              }
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            if (typeof renderAll === "function") renderAll();
-            if (typeof showToast === "function") showToast("Données Google chargées");
-          } else {
-            if (!state.profile.name && user.displayName) {
-              state.profile.name = user.displayName;
-            }
-            await pushStateToCloud(user);
-            if (typeof renderAll === "function") renderAll();
-          }
-          if (userLabel) {
-            userLabel.textContent = `☁️ Connecté : ${user.displayName || user.email}`;
-          }
-        } catch {
-          if (userLabel) {
-            userLabel.textContent = `☁️ Connecté (${user.displayName || user.email}) — mode local`;
-          }
-        }
-      });
-    }
-  </script>
+
+    <button onclick="adminDeleteAll()" style="text-align:left; padding:16px 18px; border:1px solid rgba(248,113,113,0.75); border-radius:18px; background:linear-gradient(135deg,rgba(185,28,28,0.98),rgba(220,38,38,0.98)); color:white; cursor:pointer; box-shadow:0 12px 30px rgba(220,38,38,0.25);">
+      <strong style="display:block; font-size:17px;">🗑 Tout effacer</strong>
+      <span style="display:block; margin-top:4px; opacity:0.88;">Supprimer les limites et remettre le score à zéro.</span>
+    </button>
+  </div>
+</section>
+
+<nav id="floatingNav" style="position:fixed; left:50%; bottom:18px; transform:translateX(-50%); width:min(560px, calc(100% - 24px)); z-index:25; display:flex; align-items:center; justify-content:space-around; gap:6px; padding:10px 12px; background:rgba(15,23,42,0.82); border:1px solid rgba(34,211,238,0.45); border-radius:28px; box-shadow:0 18px 50px rgba(0,0,0,0.55), 0 0 32px rgba(34,211,238,0.18); backdrop-filter:blur(16px);">
+  <button onclick="window.scrollTo({top:0, behavior:'smooth'})" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+    <span style="display:block; font-size:22px;">🏠</span>
+    <span style="display:block; font-size:12px; margin-top:2px;">Accueil</span>
+  </button>
+
+  <button onclick="document.getElementById('historySection').scrollIntoView({behavior:'smooth'})" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+    <span style="display:block; font-size:22px;">📜</span>
+    <span style="display:block; font-size:12px; margin-top:2px;">Historique</span>
+  </button>
+
+  <button onclick="document.getElementById('newLimitButton').click()" aria-label="Nouvelle limite" style="width:58px; height:58px; flex:0 0 58px; border:0; border-radius:50%; background:linear-gradient(135deg,#06b6d4,#22d3ee); color:#082f49; font-size:34px; font-weight:bold; cursor:pointer; box-shadow:0 12px 32px rgba(34,211,238,0.38); transform:translateY(-14px);">+</button>
+
+  <button onclick="document.getElementById('scoreValue').scrollIntoView({behavior:'smooth', block:'center'})" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+    <span style="display:block; font-size:22px;">⭐</span>
+    <span style="display:block; font-size:12px; margin-top:2px;">Score</span>
+  </button>
+
+  <button onclick="openCalendarPage()" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+  <span style="display:block; font-size:22px;">📅</span>
+  <span style="display:block; font-size:12px; margin-top:2px;">Calendrier</span>
+</button>
+
+  <button onclick="document.getElementById('adminButton').click()" style="flex:1; border:0; background:transparent; color:#e2e8f0; cursor:pointer; font-weight:bold; padding:8px 4px; border-radius:18px;">
+    <span style="display:block; font-size:22px;">🔐</span>
+    <span style="display:block; font-size:12px; margin-top:2px;">Admin</span>
+  </button>
+</nav>
+<button id="rankFloatingButton" onclick="openRankPage()" aria-label="Voir les rangs" title="Voir les rangs" style="position:fixed; left:calc(50% + 138px); bottom:116px; width:62px; height:62px; border-radius:50%; border:1px solid rgba(253,224,71,0.9); background:linear-gradient(145deg,#f59e0b,#facc15); color:#451a03; font-size:30px; cursor:pointer; z-index:26; box-shadow:0 18px 44px rgba(0,0,0,0.5), 0 0 34px rgba(250,204,21,0.45);">🏆</button><section id="rankPage" hidden style="position:fixed; inset:0; z-index:40; overflow-y:auto; background:radial-gradient(circle at top, rgba(250,204,21,0.24), transparent 38%), linear-gradient(160deg,#020617,#0f172a 55%,#111827); padding:24px 16px 48px;">
+ <section id="rankPage" hidden style="position:fixed; inset:0; z-index:40; overflow-y:auto; background:radial-gradient(circle at top, rgba(250,204,21,0.24), transparent 38%), linear-gradient(160deg,#020617,#0f172a 55%,#111827); padding:24px 16px 48px;">
+ </section> <div style="width:min(430px,100%); margin:0 auto;">
+    <button onclick="closeRankPage()" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.85); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
+    <div style="text-align:center; margin:28px 0 22px;">
+  <div style="font-size:72px; filter:drop-shadow(0 0 28px rgba(250,204,21,0.55));">🏆</div>
+  <h2 style="font-size:42px; margin:8px 0; background:linear-gradient(90deg,#fff,#fde68a,#facc15,#fb923c); -webkit-background-clip:text; background-clip:text; color:transparent;">Les rangs</h2>
+  <p style="color:#cbd5e1; line-height:1.6;">Respecte tes limites, gagne des points à minuit et monte de rang.</p>
+</div>
+
+<div style="background:linear-gradient(145deg,rgba(120,53,15,0.72),rgba(15,23,42,0.94)); border:1px solid rgba(250,204,21,0.65); border-radius:26px; padding:22px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.45), 0 0 36px rgba(250,204,21,0.22);">
+  <div style="color:#fde68a; font-size:12px; font-weight:bold; letter-spacing:2px;">TON RANG ACTUEL</div>
+  <div id="rankPageCurrent" style="font-size:38px; font-weight:900; margin:8px 0;">Fragile</div>
+  <div id="rankPageScore" style="color:#fef3c7; font-size:20px; font-weight:bold;">0 points</div>
+  <div style="height:14px; background:rgba(2,6,23,0.72); border-radius:999px; overflow:hidden; margin:20px 0 10px;">
+    <div id="rankPageProgress" style="height:100%; width:0%; background:linear-gradient(90deg,#f59e0b,#facc15,#22c55e); border-radius:999px; transition:width 0.5s ease;"></div>
+  </div>
+  <div id="rankPageNext" style="color:#e2e8f0;"></div>
+</div>
+
+<div style="display:grid; gap:14px; margin-top:20px;">
+  <div style="background:linear-gradient(145deg,rgba(71,85,105,0.72),rgba(15,23,42,0.94)); border:1px solid rgba(148,163,184,0.55); border-radius:22px; padding:20px;">
+    <strong style="font-size:24px;">🌱 Fragile</strong>
+    <div style="color:#cbd5e1; margin-top:6px;">Moins de 30 points</div>
+    <p style="color:#e2e8f0; line-height:1.55;">Le début du voyage. Chaque limite respectée te rapproche du Bronze.</p>
+  </div>
+
+  <div style="background:linear-gradient(145deg,rgba(146,64,14,0.72),rgba(15,23,42,0.94)); border:1px solid rgba(251,146,60,0.62); border-radius:22px; padding:20px;">
+    <strong style="font-size:24px;">🥉 Bronze</strong>
+    <div style="color:#fed7aa; margin-top:6px;">30 points</div>
+    <p style="color:#ffedd5; line-height:1.55;">Tu commences à tenir ton rythme. La régularité devient une force.</p>
+  </div>
+      <div style="background:linear-gradient(145deg,rgba(100,116,139,0.72),rgba(15,23,42,0.94)); border:1px solid rgba(226,232,240,0.58); border-radius:22px; padding:20px;">
+        <strong style="font-size:24px;">🥈 Argent</strong>
+        <div style="color:#e2e8f0; margin-top:6px;">70 points</div>
+        <p style="color:#f1f5f9; line-height:1.55;">Tu maîtrises tes limites la plupart du temps. L’Or est en vue.</p>
+      </div>
+
+      <div style="background:linear-gradient(145deg,rgba(161,98,7,0.78),rgba(15,23,42,0.94)); border:1px solid rgba(250,204,21,0.72); border-radius:22px; padding:20px; box-shadow:0 0 30px rgba(250,204,21,0.20);">
+        <strong style="font-size:24px;">🥇 Or</strong>
+        <div style="color:#fde68a; margin-top:6px;">110 points</div>
+        <p style="color:#fef3c7; line-height:1.55;">Excellent contrôle. Tu protèges ton rythme jour après jour.</p>
+      </div>
+
+      <div style="background:linear-gradient(145deg,rgba(8,145,178,0.72),rgba(76,29,149,0.72)); border:1px solid rgba(103,232,249,0.78); border-radius:22px; padding:20px; box-shadow:0 0 38px rgba(34,211,238,0.30);">
+        <strong style="font-size:24px;">💎 Diamant</strong>
+        <div style="color:#a5f3fc; margin-top:6px;">150 points</div>
+        <p style="color:#ecfeff; line-height:1.55;">Le rang suprême de QuotaGuard. Discipline, constance et maîtrise totale.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; background:rgba(15,23,42,0.88); border:1px solid rgba(103,232,249,0.42); border-radius:22px; padding:20px; line-height:1.65; color:#e2e8f0;">
+      <strong style="color:#67e8f9;">Comment gagner des points ?</strong><br>
+      ✅ Limite respectée à minuit : <strong>+5 points</strong><br>
+      🔵 Dépassement Cool : <strong>-5 points</strong><br>
+      🔥 Dépassement Strict : <strong>-15 points</strong>
+    </div>
+  </div>
+</section>
+<section id="calendarPage" hidden style="position:fixed; top:0; bottom:0; left:50%; transform:translateX(-50%); width:min(430px,100%); z-index:40; overflow-y:auto; padding:18px 16px 56px; background:radial-gradient(circle at 50% -8%, rgba(34,211,238,0.34), transparent 38%), radial-gradient(circle at 0% 45%, rgba(34,197,94,0.20), transparent 36%), linear-gradient(165deg,#020617,#0f172a 55%,#111827); border-left:1px solid rgba(103,232,249,0.42); border-right:1px solid rgba(103,232,249,0.42); box-shadow:0 0 0 9999px rgba(2,6,23,0.92), 0 0 80px rgba(34,211,238,0.24);">
+  <button onclick="closeCalendarPage()" style="position:sticky; top:12px; z-index:5; border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.88); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer; backdrop-filter:blur(16px);">← Retour</button>
+
+  <div style="text-align:center; margin:26px 0 20px;">
+    <div style="font-size:64px; filter:drop-shadow(0 0 26px rgba(34,211,238,0.55));">📅</div>
+    <h2 style="font-size:42px; margin:8px 0; background:linear-gradient(90deg,#fff,#67e8f9,#22d3ee,#4ade80); -webkit-background-clip:text; background-clip:text; color:transparent;">Calendrier</h2>
+    <p style="color:#cbd5e1; line-height:1.6;">Ton rythme jour après jour, sans perdre le fil.</p>
+  </div>
+
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+    <button onclick="changeCalendarMonth(-1)" style="width:48px; height:48px; border-radius:50%; border:1px solid rgba(103,232,249,0.5); background:rgba(15,23,42,0.9); color:white; font-size:24px; cursor:pointer;">‹</button>
+    <strong id="calendarMonthTitle" style="font-size:24px; text-transform:capitalize;"></strong>
+    <button onclick="changeCalendarMonth(1)" style="width:48px; height:48px; border-radius:50%; border:1px solid rgba(103,232,249,0.5); background:rgba(15,23,42,0.9); color:white; font-size:24px; cursor:pointer;">›</button>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:7px; color:#94a3b8; font-size:12px; font-weight:bold; text-align:center; margin-bottom:8px;">
+    <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+  </div>
+
+  <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:7px;"></div>
+
+  <div id="calendarDayDetails" style="margin-top:20px; background:linear-gradient(145deg,rgba(30,41,59,0.9),rgba(15,23,42,0.96)); border:1px solid rgba(103,232,249,0.42); border-radius:24px; padding:20px; line-height:1.65; color:#e2e8f0;">
+    Clique sur un jour pour voir ses détails.
+  </div>
+</section>
+<section id="limitForm" hidden style="position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); width:min(520px, calc(100% - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:#1e293b; border:1px solid #22d3ee; border-radius:20px; padding:24px; box-sizing:border-box; box-shadow:0 0 0 100vmax rgba(0,0,0,0.65), 0 24px 60px rgba(0,0,0,0.45); z-index:20;">
+  <h2>Nouvelle limite</h2>
+
+  <label style="display:block; margin:14px 0;">
+    Nom de la limite<br>
+    <input id="limitName" placeholder="Ex. Jeux vidéo" style="width:100%; padding:12px; margin-top:6px; border-radius:10px; border:0; box-sizing:border-box;">
+  </label>
+
+  <label style="display:block; margin:14px 0;">
+    Limite par jour<br>
+    <input id="limitMax" type="number" min="1" value="3" style="width:100%; padding:12px; margin-top:6px; border-radius:10px; border:0; box-sizing:border-box;">
+  </label>
+
+  <label style="display:block; margin:14px 0;">
+    Unité<br>
+    <select id="limitUnit" style="width:100%; padding:12px; margin-top:6px; border-radius:10px; border:0;">
+      <option>fois</option>
+      <option>session</option>
+      <option>min</option>
+      <option>€</option>
+    </select>
+  </label>
+
+  <label style="display:block; margin:14px 0;">
+    Mode<br>
+    <select id="limitMode" style="width:100%; padding:12px; margin-top:6px; border-radius:10px; border:0;">
+      <option value="cool">Cool (-5 points si dépassement)</option>
+      <option value="strict">Strict (-15 points + dette)</option>
+    </select>
+  </label>
+
+  <button id="createLimitButton" style="background:#22d3ee; color:#082f49; border:0; border-radius:12px; padding:12px 18px; font-weight:bold; cursor:pointer;">Créer la limite</button>
+  <button id="closeFormButton" style="background:#334155; color:white; border:0; border-radius:12px; padding:12px 18px; cursor:pointer;">Annuler</button>
+</section>
+
+<script>
+  const limitForm = document.getElementById('limitForm');
+  document.getElementById('newLimitButton').onclick = () => {
+    limitForm.hidden = false;
+    limitForm.scrollIntoView({ behavior: 'smooth' });
+  };
+  document.getElementById('closeFormButton').onclick = () => {
+    limitForm.hidden = true;
+  };
+  const limitsList = document.getElementById('limitsList');
+const historyList = document.getElementById('historyList');
+let score = Number(localStorage.getItem('quotaguard_score')) || 0;
+
+let dailyHistory = JSON.parse(localStorage.getItem('quotaguard_daily_history') || '[]');
+let activeDateKey = localStorage.getItem('quotaguard_active_date') || '';
+
+function todayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function checkNewDay() {
+  const today = todayKey();
+  if (!activeDateKey) {
+    activeDateKey = today;
+    localStorage.setItem('quotaguard_active_date', activeDateKey);
+    return;
+  }
+  if (activeDateKey === today) return;
+
+  const bonus = limits.filter(limit => limit.count <= limit.max).length * 5;
+  dailyHistory.unshift({
+    date: activeDateKey,
+    bonus,
+    score: score + bonus,
+    limits: limits.map(limit => ({
+      name: limit.name,
+      count: limit.count,
+      max: limit.max,
+      unit: limit.unit,
+      mode: limit.mode
+    }))
+  });
+  score += bonus;
+  limits.forEach(limit => limit.count = 0);
+  activeDateKey = today;
+  localStorage.setItem('quotaguard_daily_history', JSON.stringify(dailyHistory));
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  localStorage.setItem('quotaguard_score', String(score));
+  localStorage.setItem('quotaguard_active_date', activeDateKey);
+}
+
+setInterval(() => {
+  const before = activeDateKey;
+  checkNewDay();
+  if (activeDateKey !== before) renderLimits();
+}, 30000);
+
+function renderScore() {
+  const rank = score >= 150 ? 'Diamant' : score >= 110 ? 'Or' : score >= 70 ? 'Argent' : score >= 30 ? 'Bronze' : 'Fragile';
+  document.getElementById('scoreValue').textContent = `${score} points`;
+  document.getElementById('rankValue').textContent = `Rang : ${rank}`;
+}
+let limits = JSON.parse(localStorage.getItem('quotaguard_limits') || '[]');
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderLimits() {  checkNewDay();  renderScore();
+  limitsList.innerHTML = limits.length ? limits.map(limit => `
+    <article style="background:#0f172a; border:1px solid #334155; border-radius:14px; padding:14px; margin-top:12px; position:relative;">
+      <strong>${escapeHtml(limit.name)}</strong>
+      <div style="color:#cbd5e1; margin-top:6px;">${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>
+<div style="height:10px; background:#1e293b; border-radius:999px; overflow:hidden; margin-top:12px;">
+  <div style="height:100%; width:${Math.min(100, limit.count / limit.max * 100)}%; background:${limit.count > limit.max ? '#ef4444' : limit.count === limit.max ? '#f59e0b' : '#22c55e'}; border-radius:999px;"></div>
+</div>
+<button onclick="incrementLimit(${limit.id})" style="margin-top:12px; background:#22d3ee; color:#082f49; border:0; border-radius:10px; padding:10px 16px; font-weight:bold; cursor:pointer;">+1</button>
+<button onclick="deleteLimit(${limit.id})" aria-label="Supprimer cette limite" title="Supprimer cette limite" style="position:absolute; top:12px; right:12px; width:42px; height:42px; border-radius:50%; background:#dc2626; color:white; border:1px solid #f87171; display:flex; align-items:center; justify-content:center; font-size:19px; cursor:pointer;">🗑</button>
+    </article>`).join('') : '<p>Aucune limite pour le moment.</p>';
+
+   const archiveHtml = dailyHistory.map(day => `
+    <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:14px; padding:14px; margin-top:12px;">
+      <strong>${new Date(day.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+      <div style="color:#bbf7d0; margin-top:6px;">Bonus : +${day.bonus} points · Score : ${day.score} points</div>
+      ${day.limits.map(limit => `<div style="color:#e2e8f0; margin-top:6px;">${escapeHtml(limit.name)} — ${limit.count} / ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>`).join('')}
+    </div>
+  `).join('');
+  const creationHtml = [...limits].reverse().map(limit => `
+    <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(74,222,128,0.35); border-radius:14px; padding:14px; margin-top:12px;">
+      <strong>${new Date(limit.createdAt).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+      <div style="color:#bbf7d0; margin-top:6px;">${escapeHtml(limit.name)} — limite ${limit.max} ${escapeHtml(limit.unit)} · ${limit.mode === 'strict' ? 'Strict' : 'Cool'}</div>
+    </div>
+  `).join('');
+  historyList.innerHTML = archiveHtml + creationHtml || `<p style="color:#bbf7d0;">Aucun historique pour le moment.</p>`;
+}
+
+async function adminHash(code, salt) {
+  const text = salt + ':' + code;
+  if (crypto.subtle) {
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'local-' + (h >>> 0).toString(16);
+}
+
+document.getElementById('adminButton').addEventListener('click', async () => {
+  const saved = localStorage.getItem('quotaguard_admin_hash');
+  const salt = localStorage.getItem('quotaguard_admin_salt');
+
+  if (!saved || !salt) {
+    const code = prompt('Crée ton code admin (8 caractères minimum) :');
+    if (!code) return;
+    if (code.length < 8) return alert('Code trop court : 8 caractères minimum.');
+    const confirmCode = prompt('Répète ton code admin :');
+    if (code !== confirmCode) return alert('Les deux codes ne correspondent pas.');
+
+    const newSalt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('quotaguard_admin_salt', newSalt);
+    localStorage.setItem('quotaguard_admin_hash', await adminHash(code, newSalt));
+    alert('Code admin créé sur cet appareil.');
+    document.getElementById('adminPanel').hidden = false;
+    return;
+  }
+
+  const code = prompt('Code admin :');
+  if (!code) return;
+  const hash = await adminHash(code, salt);
+  if (hash === saved) {
+    document.getElementById('adminPanel').hidden = false;
+  } else {
+    alert('Code incorrect.');
+  }
+});
+function saveAdminState() {
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  localStorage.setItem('quotaguard_score', String(score));
+  renderLimits();
+}
+
+function adminResetScore() {
+  score = 0;
+  saveAdminState();
+}
+
+function adminAddPoints() {
+  score += 10;
+  saveAdminState();
+}
+
+function adminResetCounters() {
+  limits.forEach(limit => limit.count = 0);
+  saveAdminState();
+}
+
+function adminSimulateMidnight() {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  activeDateKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+  checkNewDay();
+  renderLimits();
+  document.getElementById('adminPanel').hidden = true;
+}
+
+function adminDeleteAll() {
+  if (!confirm('Tout effacer : limites et score ?')) return;
+  limits = [];
+  score = 0;
+  saveAdminState();
+}
+
+function deleteLimit(id) {
+  const limit = limits.find(item => item.id === id);
+  if (!limit) return;
+  if (!confirm(`Supprimer définitivement la limite "${limit.name}" ?`)) return;
+  limits = limits.filter(item => item.id !== id);
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  renderLimits();
+}
+
+function incrementLimit(id) {
+  const limit = limits.find(item => item.id === id);
+  if (!limit) return;
+   const penalty = limit.count >= limit.max ? (limit.mode === 'strict' ? 15 : 5) : 0;
+  const message = penalty
+    ? `Attention : tu vas dépasser ta limite "${limit.name}" (${limit.count} / ${limit.max} ${limit.unit}) et perdre ${penalty} points. Continuer quand même ?`
+    : `Ajouter +1 à "${limit.name}" ?`;
+  if (!confirm(message)) return;
+  limit.count++;
+  if (penalty) {
+    score -= penalty;
+    localStorage.setItem('quotaguard_score', String(score));
+  }
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  renderLimits();
+}
+
+document.getElementById('createLimitButton').onclick = () => {
+  const name = document.getElementById('limitName').value.trim();
+  const max = Number(document.getElementById('limitMax').value);
+  if (!name || max < 1) {
+    alert('Écris un nom et une limite d’au moins 1.');
+    return;
+  }
+  limits.push({
+    id: Date.now(),
+    name,
+    max,
+    unit: document.getElementById('limitUnit').value,
+    mode: document.getElementById('limitMode').value,
+    count: 0,
+    createdAt: new Date().toISOString()
+  });
+  localStorage.setItem('quotaguard_limits', JSON.stringify(limits));
+  renderLimits();
+  limitForm.hidden = true;
+  document.getElementById('limitName').value = '';
+};
+
+renderLimits();
+function openRankPage() {
+  const currentScore = Number(localStorage.getItem('quotaguard_score')) || 0;
+  let rankName = 'Fragile';
+  let nextScore = 30;
+  let nextName = 'Bronze';
+  let startScore = 0;  if (currentScore >= 150) {
+    rankName = 'Diamant';
+    nextScore = null;
+  } else if (currentScore >= 110) {
+    rankName = 'Or';
+    startScore = 110;
+    nextScore = 150;
+    nextName = 'Diamant';
+  } else if (currentScore >= 70) {
+    rankName = 'Argent';
+    startScore = 70;
+    nextScore = 110;
+    nextName = 'Or';
+  } else if (currentScore >= 30) {
+    rankName = 'Bronze';
+    startScore = 30;
+    nextScore = 70;
+    nextName = 'Argent';
+  }  document.getElementById('rankPageCurrent').textContent = rankName;
+   document.getElementById('rankPageScore').textContent = currentScore + ' points';
+
+  if (nextScore === null) {
+    document.getElementById('rankPageProgress').style.width = '100%';
+    document.getElementById('rankPageNext').textContent = '💎 Rang maximum atteint. Incroyable !';
+  } else {
+    const progress = Math.max(0, Math.min(100, (currentScore - startScore) / (nextScore - startScore) * 100));
+    document.getElementById('rankPageProgress').style.width = progress + '%';
+    document.getElementById('rankPageNext').textContent = 'Plus que ' + (nextScore - currentScore) + ' points pour devenir ' + nextName + '.';
+  }
+
+  document.getElementById('rankPage').hidden = false;
+  document.getElementById('rankPage').scrollTop = 0;
+}
+
+function closeRankPage() {
+  document.getElementById('rankPage').hidden = true;
+}
+let adminTitleClicks = 0;
+let adminTitleTimer = null;
+
+document.getElementById('appTitle').addEventListener('click', () => {
+  adminTitleClicks++;
+  clearTimeout(adminTitleTimer);
+
+  if (adminTitleClicks >= 5) {
+    adminTitleClicks = 0;
+    document.getElementById('adminButton').click();
+    return;
+  }
+
+  adminTitleTimer = setTimeout(() => {
+    adminTitleClicks = 0;
+  }, 1800);
+});
+let calendarDate = new Date();
+calendarDate.setDate(1);
+function calendarKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+function openCalendarPage() {
+  calendarPage.hidden = false;
+  calendarPage.scrollTop = 0;
+  renderCalendar();
+}
+function closeCalendarPage() { calendarPage.hidden = true; }
+function changeCalendarMonth(step) {
+  calendarDate.setMonth(calendarDate.getMonth() + step);
+  renderCalendar();
+}
+function renderCalendar() {
+  const y = calendarDate.getFullYear(), m = calendarDate.getMonth();
+  const first = new Date(y, m, 1), total = new Date(y, m + 1, 0).getDate();
+  const offset = (first.getDay() + 6) % 7, today = calendarKey(new Date());
+  const archives = JSON.parse(localStorage.getItem('quotaguard_daily_history') || '[]');
+  const byDate = {}; archives.forEach(a => byDate[a.date] = a);
+  calendarMonthTitle.textContent = first.toLocaleDateString('fr-BE', {month:'long', year:'numeric'});
+  let html = '<div></div>'.repeat(offset);
+  for (let d = 1; d <= total; d++) {
+    const key = calendarKey(new Date(y, m, d)), a = byDate[key];
+    const bg = a ? 'linear-gradient(145deg,#16a34a,#22c55e)' : 'rgba(15,23,42,.9)';
+    const border = key === today ? '2px solid #22d3ee' : '1px solid rgba(148,163,184,.34)';
+    html += `<button onclick="showCalendarDay('${key}')" style="aspect-ratio:1;border-radius:16px;border:${border};background:${bg};color:white;font-weight:bold;cursor:pointer">${d}${a ? `<span style="display:block;font-size:10px">+${a.bonus}</span>` : ''}</button>`;
+  }
+  calendarGrid.innerHTML = html;
+}
+function showCalendarDay(key) {
+  const archives = JSON.parse(localStorage.getItem('quotaguard_daily_history') || '[]');
+  const item = archives.find(a => a.date === key);
+  const title = new Date(key + 'T12:00:00').toLocaleDateString('fr-BE', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if (!item) {
+    calendarDayDetails.innerHTML = `<strong style="font-size:20px;text-transform:capitalize">${title}</strong><br>Aucune journée archivée pour ce jour.`;
+    return;
+  }
+  const lines = item.limits.map(l => `• ${escapeHtml(l.name)} — ${l.count} / ${l.max} ${escapeHtml(l.unit)} · ${l.mode}`).join('<br>');
+  calendarDayDetails.innerHTML = `<strong style="font-size:20px;text-transform:capitalize">${title}</strong><br>Bonus : <strong>+${item.bonus} points</strong> · Score : <strong>${item.score} points</strong><br><br>${lines}`;
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
 </body>
 </html>
