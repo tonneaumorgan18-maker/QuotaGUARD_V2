@@ -1491,6 +1491,7 @@ if (milestone > claimed) {
     window.open('https://discord.gg/wXTzAWwjDf', '_blank');
   });
   menu.insertBefore(discordButton, settings);
+  addItem('🖼️ Carte bilan', () => window.openSummaryCard && window.openSummaryCard());
 
   document.querySelectorAll('button[title="Statistiques"], button[title="Crédits des créateurs"]').forEach(button => {
     if (button.parentElement) button.parentElement.style.display = 'none';
@@ -1498,6 +1499,142 @@ if (milestone > claimed) {
   const trophy = document.getElementById('rankFloatingButton');
   if (trophy) trophy.style.display = 'none';
 })();
+window.openSummaryCard = function () {
+  const old = document.getElementById('summaryCardOverlay');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'summaryCardOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:90;overflow-y:auto;padding:24px 16px 110px;background:rgba(2,6,23,.96);color:white;';
+  overlay.innerHTML = `
+    <div style="width:min(430px,100%);margin:0 auto;">
+      <button id="closeSummaryCard" style="border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.85);color:white;border-radius:999px;padding:10px 16px;font-weight:800;">← Retour</button>
+      <h2 style="font-size:34px;margin:22px 0 8px;">🖼️ Carte bilan</h2>
+      <p style="color:#bae6fd;font-size:17px;line-height:1.45;">Ton score, ton rang et ta série dans une image prête à partager.</p>
+      <canvas id="summaryCanvas" width="900" height="1200" style="width:100%;height:auto;display:block;border-radius:28px;margin:18px 0;box-shadow:0 24px 70px rgba(0,0,0,.45);"></canvas>
+      <button id="shareSummaryCard" style="width:100%;border:0;border-radius:18px;padding:17px;background:#22d3ee;color:#082f49;font-size:18px;font-weight:900;">📤 Partager la carte</button>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  document.getElementById('closeSummaryCard').onclick = () => overlay.remove();
+  document.getElementById('shareSummaryCard').onclick = () => window.shareSummaryCard && window.shareSummaryCard();
+  if (window.drawSummaryCard) window.drawSummaryCard();
+};
+window.drawSummaryCard = function () {
+  const canvas = document.getElementById('summaryCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const score = Number(localStorage.getItem('quotaguard_score') || 0);
+  const rank = score >= 150 ? '💎 Diamant' : score >= 110 ? '👑 Or' : score >= 70 ? '🥈 Argent' : score >= 30 ? '🥉 Bronze' : '🌱 Fragile';
+  const gradient = ctx.createLinearGradient(0, 0, 900, 1200);
+  gradient.addColorStop(0, '#082f49');
+  gradient.addColorStop(.55, '#020617');
+  gradient.addColorStop(1, '#134e4a');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 900, 1200);
+
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = i % 5 === 0 ? '#facc15' : '#a5f3fc';
+    ctx.globalAlpha = .35 + (i % 4) * .15;
+    ctx.beginPath();
+    ctx.arc((i * 137) % 900, (i * 211) % 1200, i % 7 === 0 ? 4 : 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 82px Arial';
+  ctx.fillText('🛡️ QuotaGuard', 450, 150);
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = '700 34px Arial';
+  ctx.fillText(new Date().toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 450, 215);
+
+  ctx.fillStyle = 'rgba(15,23,42,.72)';
+  ctx.strokeStyle = 'rgba(34,211,238,.65)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(90, 290, 720, 330, 42);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#a5f3fc';
+  ctx.font = '800 38px Arial';
+  ctx.fillText('⭐ SCORE', 450, 375);
+  ctx.fillStyle = '#22d3ee';
+  ctx.font = '900 128px Arial';
+  ctx.fillText(score + ' pts', 450, 505);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 52px Arial';
+  ctx.fillText('Rang : ' + rank, 450, 585);
+  const history = typeof dailyHistory !== 'undefined' ? dailyHistory : JSON.parse(localStorage.getItem('quotaguard_daily_history') || '[]');
+  const todayLimits = typeof limits !== 'undefined' ? limits : JSON.parse(localStorage.getItem('quotaguard_limits') || '[]');
+  const respected = limit => limit.count <= Math.max(0, limit.max - (limit.debt || 0));
+  const days = [...history].sort((a, b) => String(a.date || a.dateKey).localeCompare(String(b.date || b.dateKey)));
+  let streak = 0;
+  for (let i = days.length - 1; i >= 0; i--) {
+    const list = days[i].limits || [];
+    if (list.length && list.every(respected)) streak++;
+    else break;
+  }
+  if (todayLimits.length && todayLimits.every(respected)) streak++;
+  const doneToday = todayLimits.filter(respected).length;
+
+  ctx.fillStyle = 'rgba(67,20,7,.55)';
+  ctx.strokeStyle = 'rgba(251,146,60,.75)';
+  ctx.beginPath();
+  ctx.roundRect(90, 675, 720, 190, 42);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffedd5';
+  ctx.font = '800 38px Arial';
+  ctx.fillText('🔥 SÉRIE PARFAITE', 450, 750);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 64px Arial';
+  ctx.fillText(streak + (streak > 1 ? ' journées' : ' journée'), 450, 830);
+
+  ctx.fillStyle = 'rgba(6,78,59,.5)';
+  ctx.strokeStyle = 'rgba(52,211,153,.75)';
+  ctx.beginPath();
+  ctx.roundRect(90, 905, 720, 175, 42);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#d1fae5';
+  ctx.font = '800 38px Arial';
+  ctx.fillText('🎯 OBJECTIF DU JOUR', 450, 975);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 44px Arial';
+  ctx.fillText(doneToday + ' / ' + todayLimits.length + ' limites respectées', 450, 1045);
+
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = '700 30px Arial';
+  ctx.fillText('Pose tes limites du jour • Créé par Fauchex ❤️', 450, 1145);
+};
+
+window.shareSummaryCard = function () {
+  const canvas = document.getElementById('summaryCanvas');
+  if (!canvas) return;
+
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], 'quotaguard-carte-bilan.png', { type: 'image/png' });
+    const text = '🛡️ Voici ma carte bilan QuotaGuard ! Pose tes limites du jour, garde ton rythme et repars à zéro à minuit. https://tonneaumorgan18-maker.github.io/QuotaGUARD_V2/';
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ title: 'Ma carte bilan QuotaGuard', text, files: [file] });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'quotaguard-carte-bilan.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }, 'image/png');
+};
+
 (function addHelpToMoreMenu() {
   const menu = document.getElementById('moreMenu');
   const settings = document.getElementById('moreSettingsButton');
