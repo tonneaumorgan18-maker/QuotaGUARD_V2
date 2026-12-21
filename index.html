@@ -413,6 +413,35 @@ body > section:not(#limitForm):not(#adminPanel):not(#settingsPage) { width: 100%
 #floatingNav button { min-width: 0!important; padding-left: 2px!important; padding-right: 2px!important;}
 #rankFloatingButton { left: auto!important; right: 14px!important; bottom: 112px!important; width: 56px!important; height: 56px!important;}
 #limitForm, #adminPanel { width: calc(100vw - 24px)!important; max-width: 406px!important;}
+/* Polish QuotaGuard par Fauchex */
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.12}
+p{line-height:1.55}
+section,article{border:1px solid rgba(186,230,253,.16)!important;border-radius:26px!important;box-shadow:0 18px 45px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)!important}
+button{border-radius:16px!important;font-family:inherit!important;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(34,211,238,.55)!important;outline-offset:2px}
+input,select,textarea{border:1px solid rgba(186,230,253,.22)!important;border-radius:15px!important;font-family:inherit!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+input::placeholder,textarea::placeholder{color:rgba(226,232,240,.55)}
+a{color:#67e8f9}
+::selection{background:#22d3ee;color:#082f49}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#020617}
+::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a78bfa);border-radius:999px}
+#historySection{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(430px,100%)!important;height:calc(100dvh - 96px)!important;max-height:calc(100dvh - 96px)!important;padding-bottom:28px!important;box-sizing:border-box!important}
+#floatingNav{position:fixed!important;left:50%!important;right:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(430px,calc(100% - 24px))!important;z-index:10070!important}
+/* Accueil premium QuotaGuard */
+#appTitle{font-size:clamp(38px,10vw,52px)!important;text-align:center;margin:22px auto 8px!important;text-shadow:0 0 28px rgba(34,211,238,.45)}
+#appTitle+p{text-align:center;max-width:360px;margin:0 auto 22px!important;color:#cbd5e1}
+section,article{backdrop-filter:blur(14px);background:linear-gradient(145deg,rgba(15,23,42,.74),rgba(2,6,23,.60))!important}
+textarea{min-height:58px;resize:vertical}
+body{background:radial-gradient(circle at 50% -10%,rgba(34,211,238,.28),transparent 38%),radial-gradient(circle at 0% 45%,rgba(167,139,250,.20),transparent 36%),linear-gradient(165deg,#020617,#0f172a 55%,#111827)!important}
+section,article{border-color:rgba(103,232,249,.28)!important;box-shadow:0 22px 55px rgba(0,0,0,.38),0 0 34px rgba(34,211,238,.10),inset 0 1px 0 rgba(255,255,255,.08)!important}
+section h2,article h2{text-shadow:0 0 18px rgba(34,211,238,.28)}
+button{box-shadow:0 10px 24px rgba(0,0,0,.24)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1505,10 +1534,9 @@ window.openSummaryCard = function () {
 
   const overlay = document.createElement('div');
   overlay.id = 'summaryCardOverlay';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:90;overflow-y:auto;padding:24px 16px 110px;background:rgba(2,6,23,.96);color:white;';
-  overlay.innerHTML = `
+overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;overflow-y:auto;padding:24px 16px 110px;background:#020617;color:white;';  overlay.innerHTML = `
     <div style="width:min(430px,100%);margin:0 auto;">
-      <button id="closeSummaryCard" style="border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.85);color:white;border-radius:999px;padding:10px 16px;font-weight:800;">← Retour</button>
+      <button id="closeSummaryCard" style="position:sticky;top:12px;z-index:10001;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.65);background:linear-gradient(135deg,#22d3ee,#a78bfa);color:#020617;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:900;box-shadow:0 12px 32px rgba(34,211,238,.35);cursor:pointer;">← Retour</button>
       <h2 style="font-size:34px;margin:22px 0 8px;">🖼️ Carte bilan</h2>
       <p style="color:#bae6fd;font-size:17px;line-height:1.45;">Ton score, ton rang et ta série dans une image prête à partager.</p>
       <canvas id="summaryCanvas" width="900" height="1200" style="width:100%;height:auto;display:block;border-radius:28px;margin:18px 0;box-shadow:0 24px 70px rgba(0,0,0,.45);"></canvas>
@@ -1907,41 +1935,35 @@ function decrementLimit(id) {
   updateCountdown();
   setInterval(updateCountdown, 1000);
 })();
-(function makeCountdownFloating() {
+(function makeCountdownMinimal() {
   const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Nouveau départ'));
   if (!title) return;
   const card = title.closest('section');
-  card.style.cssText += ';position:fixed;right:14px;bottom:104px;z-index:9997;width:150px;margin:0;padding:13px;border-radius:20px;backdrop-filter:blur(16px);cursor:pointer;';
-  title.style.fontSize = '13px';
   const countdown = document.getElementById('midnightCountdown');
-  countdown.style.fontSize = '17px';
   const details = card.querySelector('p:last-child');
-  details.style.display = 'none';
-  card.title = 'Clique pour réduire ou agrandir';
+  if (details) details.style.display = 'none';
+  card.dataset.expanded = 'false';
+    document.body.appendChild(card);
+  title.textContent = '🌙';
+  title.style.cssText = 'margin:0;font-size:14px;line-height:1;';
+  countdown.style.cssText = 'margin:0;color:#f8fafc;font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap;line-height:1;';
+  const styles = {
+       position:'fixed', right:'auto',
+    bottom:'calc(92px + env(safe-area-inset-bottom))', left:'50%', transform:'translateX(-50%)',
+    width:'auto', 'max-width':'calc(100vw - 20px)', margin:'0',
+    padding:'8px 11px', 'border-radius':'999px',
+    background:'rgba(2,6,23,.72)', border:'1px solid rgba(103,232,249,.35)',
+    'box-shadow':'0 10px 28px rgba(0,0,0,.32)', 'backdrop-filter':'blur(14px)',
+    display:'flex', 'align-items':'center', gap:'7px', cursor:'pointer', 'z-index':'9997'
+  };
+  Object.entries(styles).forEach(([key,value]) => card.style.setProperty(key,value,'important'));
+  card.title = 'Clique pour afficher ou masquer le texte';
   card.addEventListener('click', () => {
-    const reduced = card.dataset.reduced === 'true';
-    card.dataset.reduced = reduced ? 'false' : 'true';
-    title.style.display = reduced ? 'block' : 'none';
-    countdown.style.fontSize = reduced ? '17px' : '14px';
-    card.style.width = reduced ? '150px' : '112px';
+    const expanded = card.dataset.expanded === 'true';
+    card.dataset.expanded = expanded ? 'false' : 'true';
+    title.textContent = expanded ? '🌙' : '🌙 Nouveau départ dans';
+    title.style.fontSize = expanded ? '14px' : '12px';
   });
-})();
-(function fixFloatingCountdownSize() {
-  const title = Array.from(document.querySelectorAll('h2')).find(item => item.textContent.includes('Nouveau départ'));
-  if (!title) return;
-  const card = title.closest('section');
-  function setSize() {
-    const reduced = card.dataset.reduced === 'true';
-    card.style.setProperty('position', 'fixed', 'important');
-    card.style.setProperty('left', 'auto', 'important');
-    card.style.setProperty('right', '14px', 'important');
-    card.style.setProperty('bottom', '104px', 'important');
-    card.style.setProperty('width', reduced ? '112px' : '150px', 'important');
-    card.style.setProperty('margin', '0', 'important');
-    card.style.setProperty('padding', '9px', 'important');
-  }
-  setSize();
-  card.addEventListener('click', setSize);
 })();
 (function addThemeSwitcher() {
   const menu = document.getElementById('moreMenu');
@@ -2031,7 +2053,14 @@ function decrementLimit(id) {
 (function makeBackTextFloating() {
   function styleBackText() {
     document.querySelectorAll('button').forEach(button => {
-      if (!button.textContent.trim().startsWith('← Retour')) return;
+if (button.id === 'closeSummaryCard') return;
+if (!button.textContent.trim().startsWith('← Retour')) return;
+const backPage = button._quotaPage || button.closest('section, div[id$="Page"]');
+const backTitle = backPage?.querySelector('h1,h2,h3')?.textContent || '';
+if (backPage?.id === 'historySection' || backTitle.includes('Historique') || backTitle.includes('Calendrier')) {
+  button.style.setProperty('display', 'none', 'important');
+  return;
+}
       if (!button._quotaPage) {
         button._quotaPage = button.closest('section, div[id$="Page"]');
         document.body.appendChild(button);
@@ -2066,6 +2095,101 @@ function decrementLimit(id) {
   }
   styleBackText();
   setInterval(styleBackText, 500);
+})();
+(function quotaGuardPages() {
+  const nav = document.getElementById('floatingNav');
+  if (!nav) return;
+
+  function findPage(ids, words) {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    return [...document.querySelectorAll('section,div[id]')]
+      .filter(el => {
+        const title = el.querySelector('h1,h2,h3');
+        return title && words.some(word => title.textContent.includes(word));
+      })
+      .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  }
+
+  function pages() {
+    return {
+      history: findPage(['historySection'], ['Historique']),
+      add: findPage(['limitForm','newLimitSection','limitSection'], ['Nouvelle limite']),
+      calendar: findPage(['calendarSection','calendarPage','calendar'], ['Calendrier']),
+      more: document.getElementById('moreMenu')
+    };
+  }
+
+  function hide(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.style.setProperty('display', 'none', 'important');
+  }
+
+  function show(el) {
+    if (!el) return;
+    el.hidden = false;
+    el.style.setProperty('display', 'block', 'important');
+    el.style.setProperty('position', 'fixed', 'important');
+    el.style.setProperty('left', '50%', 'important');
+    el.style.setProperty('right', 'auto', 'important');
+    el.style.setProperty('top', '0', 'important');
+    el.style.setProperty('bottom', 'auto', 'important');
+    el.style.setProperty('transform', 'translateX(-50%)', 'important');
+    el.style.setProperty('width', 'min(430px,100%)', 'important');
+    el.style.setProperty('height', 'calc(100dvh - 96px)', 'important');
+    el.style.setProperty('max-height', 'calc(100dvh - 96px)', 'important');
+    el.style.setProperty('overflow-y', 'auto', 'important');
+    el.style.setProperty('z-index', '10000', 'important');
+    el.style.setProperty('box-sizing', 'border-box', 'important');
+    el.style.setProperty('padding', '84px 18px 28px', 'important');
+    if (!el.style.background) el.style.setProperty('background', '#020617', 'important');
+    el.scrollTop = 0;
+  }
+
+  document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || !button.textContent.includes('Annuler')) return;
+  const page = button.closest('#limitForm');
+  if (!page) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  Object.values(pages()).forEach(hide);
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  [...nav.querySelectorAll('button')].forEach(btn => {
+    btn.style.removeProperty('box-shadow');
+    if (btn.textContent.includes('Accueil')) {
+      btn.style.setProperty('box-shadow', 'inset 0 0 0 2px rgba(103,232,249,.8),0 0 22px rgba(34,211,238,.35)', 'important');
+    }
+  });
+}, true);
+
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const text = button.textContent.trim();
+    const all = pages();
+    Object.values(all).forEach(hide);
+    [...nav.querySelectorAll('button')].forEach(btn => btn.style.removeProperty('box-shadow'));
+    button.style.setProperty('box-shadow', 'inset 0 0 0 2px rgba(103,232,249,.8),0 0 22px rgba(34,211,238,.35)', 'important');
+
+    if (text.includes('Historique')) show(all.history);
+    else if (text.includes('Calendrier')) {
+      show(all.calendar);
+      if (window.renderCalendar) window.renderCalendar();
+    } else if (text.includes('Plus')) show(all.more);
+    else if (text.startsWith('+')) show(all.add);
+    else window.scrollTo({top:0, behavior:'smooth'});
+  }, true);
 })();
 </script>
 </body>
