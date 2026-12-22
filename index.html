@@ -119,12 +119,13 @@ body {
 #historySection {
   margin-bottom: 24px;
 }
-{
-box-sizing: border-box;
-}html {
+* {
+  box-sizing: border-box;
+}
+html {
   scroll-behavior: smooth;
-}body {
-  max-width: 980px;
+body {
+    max-width: 980px;
   margin: 0 auto;
   min-height: 100vh;
   padding: 34px 24px 170px !important;
@@ -474,8 +475,7 @@ button{box-shadow:0 10px 24px rgba(0,0,0,.24)}
   <button onclick="openStatsPage()" style="width:100%; padding:16px; border:0; border-radius:18px; background:linear-gradient(135deg,#06b6d4,#22c55e); color:white; font-size:17px; font-weight:bold; cursor:pointer;">Ouvrir mes statistiques</button>
 </section>
 <section id="statsPage" hidden style="position:fixed; inset:0; z-index:45; overflow-y:auto; padding:24px 16px 120px; background:radial-gradient(circle at 50% -8%,rgba(34,211,238,0.36),transparent 40%),radial-gradient(circle at 0% 45%,rgba(34,197,94,0.22),transparent 38%),linear-gradient(165deg,#020617,#0f172a 55%,#111827); color:#e2e8f0;">
-  <div style="width:min(430px,100%); margin:0 auto;">
-    <button onclick="document.getElementById('statsPage').hidden=true" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.9); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
+<div style="width:min(430px,100%); margin:0 auto; padding:84px 18px 120px; box-sizing:border-box;">    <button onclick="document.getElementById('statsPage').hidden=true" style="border:1px solid rgba(148,163,184,0.45); background:rgba(15,23,42,0.9); color:white; border-radius:999px; padding:12px 18px; font-weight:bold; cursor:pointer;">← Retour</button>
     <div style="text-align:center; margin:28px 0 22px;">
       <div style="font-size:68px;">📊</div>
       <h2 style="font-size:40px; margin:8px 0; color:#a5f3fc;">Salon statistique</h2>
@@ -1212,7 +1212,7 @@ function saveSettings() {
     const date = new Date();
     date.setDate(date.getDate() - i);
     const key = calendarKey(date);
-    const savedDay = dailyHistory.find(day => day.dateKey === key);
+    const savedDay = dailyHistory.find(day => (day.date || day.dateKey) === key);
     let color = '#334155';
     let symbol = '·';
     if (i === 0) {
@@ -2055,12 +2055,8 @@ function decrementLimit(id) {
     document.querySelectorAll('button').forEach(button => {
 if (button.id === 'closeSummaryCard') return;
 if (!button.textContent.trim().startsWith('← Retour')) return;
-const backPage = button._quotaPage || button.closest('section, div[id$="Page"]');
-const backTitle = backPage?.querySelector('h1,h2,h3')?.textContent || '';
-if (backPage?.id === 'historySection' || backTitle.includes('Historique') || backTitle.includes('Calendrier')) {
-  button.style.setProperty('display', 'none', 'important');
-  return;
-}
+button.style.setProperty('display', 'none', 'important');
+return;
       if (!button._quotaPage) {
         button._quotaPage = button.closest('section, div[id$="Page"]');
         document.body.appendChild(button);
@@ -2179,6 +2175,7 @@ if (backPage?.id === 'historySection' || backTitle.includes('Historique') || bac
     const text = button.textContent.trim();
     const all = pages();
     Object.values(all).forEach(hide);
+    document.querySelectorAll('section[id$="Page"], div[id$="Page"]').forEach(hide);
     [...nav.querySelectorAll('button')].forEach(btn => btn.style.removeProperty('box-shadow'));
     button.style.setProperty('box-shadow', 'inset 0 0 0 2px rgba(103,232,249,.8),0 0 22px rgba(34,211,238,.35)', 'important');
 
@@ -2190,6 +2187,21 @@ if (backPage?.id === 'historySection' || backTitle.includes('Historique') || bac
     else if (text.startsWith('+')) show(all.add);
     else window.scrollTo({top:0, behavior:'smooth'});
   }, true);
+  const moreMenuPage = document.getElementById('moreMenu');
+if (moreMenuPage) {
+  moreMenuPage.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.textContent.includes('Discord')) return;
+    if (button.textContent.includes('Partager')) return;
+    setTimeout(() => {
+  document.querySelectorAll('section[id$="Page"], div[id$="Page"]').forEach(page => {
+    if (!page.hidden) page.style.removeProperty('display');
+  });
+  hide(moreMenuPage);
+}, 50);
+  });
+}
 })();
 </script>
 </body>
