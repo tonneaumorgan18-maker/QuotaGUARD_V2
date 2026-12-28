@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tonneaumorgan18-maker.github.io/QuotaGUARD_V2/sitemap.xml
